@@ -55,7 +55,6 @@ h1 em,h2 em{font-style:normal;color:var(--blue)}
 .lpop button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:12px;font-size:14.5px;color:var(--ink);text-align:left}
 .lpop button:hover{background:var(--bg)}
 .lpop button.on{color:var(--blue);font-weight:600}
-.vnote{font-size:14px;color:var(--ink3);margin:10px 0 0}
 /* fontes */
 .fontes{padding:90px 0 0}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-top:30px}
@@ -152,7 +151,6 @@ footer{padding:40px 0 60px;color:var(--ink3);font-size:13.5px;border-top:1px sol
 <div class="wrap">
 <section id="videos">
  <h2>Cada passo, <em>em vídeo</em></h2>
- <p class="vnote" id="vnote" hidden>Os vídeos estão gravados em inglês.</p>
  <ul class="vlist" id="vlist"></ul>
 </section>
 <section id="fontes" class="fontes">
@@ -177,7 +175,7 @@ footer{padding:40px 0 60px;color:var(--ink3);font-size:13.5px;border-top:1px sol
 </script>
 <script src="i18n/i18n.js"></script>
 <script>
-addEventListener('pd-lang',e=>{document.getElementById('vnote').hidden=e.detail==='pt'||e.detail==='en';if(typeof videos==='function')videos(e.detail)});
+addEventListener('pd-lang',e=>{if(typeof videos==='function')videos(e.detail)});
 /* escala o iPhone para caber na janela, sem cortar */
 function escala(){document.querySelectorAll('.devwrap').forEach(w=>{const box=w.parentElement.getBoundingClientRect();
  const k=Math.min(1,(innerHeight-(w.closest('.hero')?110:w.dataset.modal!=null?100:64))/902,(w.dataset.modal!=null?innerWidth-32:Math.max(240,box.width))/430);w.style.setProperty('--k',k.toFixed(4))})}
@@ -196,9 +194,9 @@ $('#g-next').onclick=()=>{$('#g-frame').contentWindow.postMessage({tipo:'seguint
 window.addEventListener('message',e=>{const d=e.data||{};if(d.tipo==='passo'){$('#g-say').textContent=d.txt;$('#g-n').textContent=String(d.i).padStart(2,'0');$('#g-tot').textContent='/ '+String(d.n).padStart(2,'0');$('#g-rail').style.width=(d.i/d.n*100)+'%'}
  if(d.tipo==='fim'){$('#g-say').textContent='Fim do guia. Agora experimenta à vontade, ou escolhe outro guia.';$('#g-rail').style.width='100%'}});
 pick(GUIAS[0]);
-/* vídeos: português em videos/, inglês em videos/en/ (os outros idiomas veem a versão inglesa) */
+/* vídeos: português em videos/, cada outro idioma em videos/<idioma>/ */
 let VBASE=null;
-function videos(lang){const base=lang==='pt'?'videos/':'videos/en/';if(base===VBASE)return;VBASE=base;
+function videos(lang){const base=lang==='pt'?'videos/':'videos/'+lang+'/';if(base===VBASE)return;VBASE=base;
  fetch(base+'duracoes.json').then(r=>r.json()).then(dur=>{
  $('#vlist').innerHTML=GUIAS.map((g,i)=>`<li><button data-v="${g[0]}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="p"><svg viewBox="0 0 12 14" fill="#fff"><path d="M0 0l12 7-12 7z"/></svg></span><span class="t">${g[1]}</span><span class="d">${dur[g[0]]||''} s</span></button></li>`).join('');
  document.querySelectorAll('#vlist button').forEach(b=>b.onclick=()=>{const g=GUIAS.find(x=>x[0]===b.dataset.v);$('#m-t').textContent=g[1];const v=$('#m-v');v.src=VBASE+g[0]+'.mp4';$('#modal').classList.add('on');v.play().catch(()=>{})});
