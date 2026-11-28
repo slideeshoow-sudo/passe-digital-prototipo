@@ -28,20 +28,53 @@ h1 em,h2 em{font-style:normal;color:var(--blue)}
 .btn{display:inline-flex;align-items:center;gap:10px;border-radius:14px;padding:14px 20px;font-weight:600;background:var(--blue);color:#fff;text-decoration:none;transition:transform .3s var(--ease)}
 .btn:hover{transform:translateY(-2px)}
 .btn.g{background:#fff;color:var(--ink);box-shadow:0 8px 24px rgba(11,27,52,.08)}
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:24px 0 80px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:8px 0 80px}
 .checks{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px;color:var(--ink2);font-size:15px}
 .checks li{display:flex;gap:10px;align-items:center}
 .checks li:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none}
-.phone{position:relative;width:min(390px,100%);aspect-ratio:390/812;margin:0 auto;border-radius:52px;background:#0B1B34;padding:12px;box-shadow:0 40px 80px -30px rgba(11,27,52,.45),0 12px 30px rgba(11,27,52,.14)}
-.phone iframe{width:100%;height:100%;border:0;border-radius:40px;background:var(--bg);display:block}
-.phone:before{content:'';position:absolute;top:22px;left:50%;width:96px;height:26px;margin-left:-48px;border-radius:14px;background:#0B1B34;z-index:2}
+/* iPhone 18 Pro: ecrã de 402 x 874 pontos (6,3"), moldura em titânio, escala para caber na janela */
+.devwrap{position:relative;width:calc(430px * var(--k,1));height:calc(902px * var(--k,1));margin:0 auto;flex:none}
+.dev{position:absolute;left:0;top:0;width:430px;height:902px;transform:scale(var(--k,1));transform-origin:0 0;border-radius:74px;padding:14px;
+ background:linear-gradient(145deg,#C9CCD2 0%,#8E9198 18%,#5B5E64 50%,#9A9DA4 82%,#D4D6DB 100%);
+ box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 0 4px #2A2C30,0 50px 90px -40px rgba(11,27,52,.55),0 18px 40px rgba(11,27,52,.16)}
+.dev:before{content:'';position:absolute;inset:4px;border-radius:70px;background:#050507}
+.dev .btns i{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#6B6E74,#B8BBC1)}
+.dev .btns i:nth-child(1){left:-3px;top:178px;height:34px}.dev .btns i:nth-child(2){left:-3px;top:238px;height:62px}.dev .btns i:nth-child(3){left:-3px;top:314px;height:62px}
+.dev .btns i:nth-child(4){right:-3px;top:262px;height:98px;background:linear-gradient(270deg,#6B6E74,#B8BBC1)}.dev .btns i:nth-child(5){right:-3px;top:420px;height:70px;background:linear-gradient(270deg,#6B6E74,#B8BBC1)}
+.dev iframe{position:relative;display:block;width:402px;height:874px;border:0;border-radius:60px;background:var(--bg)}
+.dev .island{position:absolute;left:50%;top:25px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000;z-index:2;pointer-events:none}
+.dev .island:after{content:'';position:absolute;right:14px;top:12px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2B3A5C,#0A0F1C 60%)}
+/* menu de idiomas (como na SlidePoint) */
+.lmenu{position:relative;margin-left:18px}
+.lbtn{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:14px;background:#fff;font-size:13px;font-weight:600;color:var(--ink2);box-shadow:0 1px 0 rgba(11,27,52,.04),0 6px 16px rgba(11,27,52,.06);transition:transform .3s var(--ease)}
+.lbtn:hover{transform:translateY(-1px)}
+.lflag{width:22px;height:22px;flex:none;display:block}
+.lpop{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:#fff;border-radius:18px;padding:8px;box-shadow:0 24px 50px -12px rgba(11,27,52,.28),0 2px 8px rgba(11,27,52,.06);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .25s,transform .35s var(--ease);z-index:20}
+.lmenu.open .lpop{opacity:1;transform:none;pointer-events:auto}
+.lhd{font-size:12px;color:var(--ink3);padding:6px 10px 8px}
+.lpop button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:12px;font-size:14.5px;color:var(--ink);text-align:left}
+.lpop button:hover{background:var(--bg)}
+.lpop button.on{color:var(--blue);font-weight:600}
+.vnote{font-size:14px;color:var(--ink3);margin:10px 0 0}
+/* fontes */
+.fontes{padding:90px 0 0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-top:30px}
+.fpais{background:#fff;border-radius:24px;padding:22px 24px;box-shadow:0 1px 0 rgba(11,27,52,.03),0 14px 34px -18px rgba(11,27,52,.18)}
+.fpais h3{font-family:var(--head);font-weight:800;font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+.fit{padding:12px 0;border-top:1px solid var(--line)}.fit:first-of-type{border-top:0}
+.fit b{display:block;font-size:15px}.fit span{display:block;font-size:13px;color:var(--ink3);margin:1px 0 4px}
+.fit a,.fger a{color:var(--blue);font-size:13.5px;text-decoration:underline;text-underline-offset:2px;word-break:break-word;display:block;margin-top:2px}
+.fh3{font-family:var(--head);font-weight:800;font-size:22px;margin:44px 0 10px}
+.fger{margin:0;padding-left:22px;color:var(--ink2);font-size:14.5px;display:grid;gap:10px}
+.fger b{color:var(--ink)}
 /* guia */
 .sheet{background:#0B1B34;color:#fff;border-radius:36px;padding:64px 0 56px;margin:0 0 90px}
 .sheet h2{color:#fff}.sheet h2 em{color:var(--soft)}
 .sheet .sub{color:#C9D6FA;margin:12px 0 0}
 .guide{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-top:40px}
 .stage{position:relative}
-.intro{position:absolute;inset:0;display:grid;place-items:center;z-index:3;border-radius:52px;background:rgba(11,27,52,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .4s}
+.hero .devwrap{margin:0 0 0 auto}
+.intro{position:absolute;inset:calc(14px * var(--k,1));display:grid;place-items:center;z-index:3;border-radius:calc(60px * var(--k,1));background:rgba(11,27,52,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .4s}
 .intro.off{opacity:0;pointer-events:none}
 .intro .card{background:#fff;color:var(--ink);border-radius:22px;padding:26px 28px;text-align:center;width:min(300px,80%);box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .intro .card b{font-family:var(--head);font-size:20px;display:block}
@@ -68,39 +101,36 @@ h1 em,h2 em{font-style:normal;color:var(--blue)}
 .vlist .d{color:var(--ink3);font-size:14px}
 .modal{position:fixed;inset:0;background:rgba(11,27,52,.72);display:grid;place-items:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
 .modal.on{opacity:1;pointer-events:auto}
-.modal .box{background:#fff;border-radius:28px;padding:20px;width:min(440px,94vw);max-height:94vh;display:flex;flex-direction:column}
-.modal .hd{display:flex;align-items:center;margin-bottom:12px}.modal .hd b{flex:1;font-family:var(--head);font-size:19px}
-.modal .x{width:38px;height:38px;border-radius:12px;background:var(--bg);font-size:18px}
-.modal video{width:100%;max-height:calc(94vh - 90px);border-radius:18px;background:#000;object-fit:contain}
+.modal .mbox{display:flex;flex-direction:column;align-items:center;gap:14px}
+.modal .hd{display:flex;align-items:center;gap:14px;color:#fff}.modal .hd b{font-family:var(--head);font-size:19px}
+.modal .x{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:16px}
+.dev video{position:relative;display:block;width:402px;height:874px;border-radius:60px;background:#000;object-fit:cover}
 footer{padding:40px 0 60px;color:var(--ink3);font-size:13.5px;border-top:1px solid var(--line);margin-top:90px}
 @media (max-width:860px){
  .hero{grid-template-columns:1fr;gap:26px;padding-bottom:50px}
- .hero .phone{order:-1}
+ .hero .devwrap{order:-1}
  .guide{grid-template-columns:1fr}
  nav{display:none}
  .sheet{border-radius:28px;padding:44px 0}
 }
 @media (max-width:520px){
  .wrap{padding:0 16px}
- .phone{border-radius:40px;padding:8px;width:100%;aspect-ratio:auto;height:calc(100svh - 90px)}
- .phone iframe{border-radius:32px}.phone:before{display:none}
- .intro{border-radius:40px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><img src="img/logo.png" alt=""><b>Passe Digital</b>
-<nav><a href="#experimentar">Experimentar</a><a href="#guia">Guia</a><a href="#videos">Vídeos</a></nav></header>
+<nav><a href="#experimentar">Experimentar</a><a href="#guia">Guia</a><a href="#videos">Vídeos</a><a href="#fontes">Fontes</a></nav><div data-lang-menu></div></header>
 
 <section class="hero" id="experimentar">
  <div>
   <h1>Todos os teus títulos <em>num só lugar</em></h1>
   <p class="lede">Compra, carrega, renova e valida os cartões de vários operadores e países. Experimenta à vontade, segue o guia ou vê os vídeos.</p>
   <a class="btn" href="#guia">Ver o guia passo a passo</a> <a class="btn g" href="#videos">Ver os vídeos</a>
-  <ul class="checks"><li>Lisboa, Porto, Coimbra, comboios CP, Madrid e Barcelona</li><li>Compra um cartão novo: perfil, dados e fotografia</li><li>Grátis para quem viaja; o preço é o do operador</li></ul>
+  <ul class="checks"><li>9 países: Portugal, Espanha, França, Reino Unido, Países Baixos, Bélgica, Alemanha, Itália e Polónia</li><li>Pagas na moeda do operador: euro, libra ou złoty</li><li>Compra um cartão novo: perfil, dados e fotografia</li><li>Grátis para quem viaja; o preço é o do operador</li></ul>
  </div>
- <div class="phone"><iframe src="app.html" title="Protótipo da app Passe Digital"></iframe></div>
+ <div class="devwrap"><div class="dev"><div class="btns"><i></i><i></i><i></i><i></i><i></i></div><iframe src="app.html?moldura=1" title="Protótipo da app Passe Digital"></iframe><div class="island"></div></div></div>
 </section>
 </div>
 
@@ -109,8 +139,8 @@ footer{padding:40px 0 60px;color:var(--ink3);font-size:13.5px;border-top:1px sol
  <p class="sub">Toca no ponto azul para avançar. Ou escolhe outro guia.</p>
  <div class="guides" id="guides"></div>
  <div class="guide">
-  <div class="stage"><div class="phone"><iframe id="g-frame" title="Guia passo a passo" src="app.html"></iframe></div>
-   <div class="intro" id="intro"><div class="card"><b id="g-name">Comprar um cartão novo</b><span id="g-len">14 passos · um minuto</span><i>Toca no ponto azul para avançar</i><button class="btn" id="g-start" style="width:100%;justify-content:center">Começar</button></div></div></div>
+  <div class="stage"><div class="devwrap"><div class="dev"><div class="btns"><i></i><i></i><i></i><i></i><i></i></div><iframe id="g-frame" title="Guia passo a passo" src="app.html?moldura=1"></iframe><div class="island"></div></div>
+   <div class="intro" id="intro"><div class="card"><b id="g-name">Comprar um cartão novo</b><span id="g-len">14 passos · um minuto</span><i>Toca no ponto azul para avançar</i><button class="btn" id="g-start" style="width:100%;justify-content:center">Começar</button></div></div></div></div>
   <div>
    <div class="say" id="g-say">Escolhe um guia e carrega em «Começar».</div>
    <div class="count"><b id="g-n">00</b><span id="g-tot">/ 00</span><div class="rail"><i id="g-rail"></i></div></div>
@@ -122,24 +152,46 @@ footer{padding:40px 0 60px;color:var(--ink3);font-size:13.5px;border-top:1px sol
 <div class="wrap">
 <section id="videos">
  <h2>Cada passo, <em>em vídeo</em></h2>
+ <p class="vnote" id="vnote" hidden>Os vídeos estão gravados em português.</p>
  <ul class="vlist" id="vlist"></ul>
+</section>
+<section id="fontes" class="fontes">
+ <h2>De onde vêm <em>os cartões</em></h2>
+ <p class="lede" style="margin-bottom:8px">Cada cartão, preço, perfil e título do protótipo vem da página oficial da entidade que o emite. Os desenhos são recriações aproximadas, sem logótipos oficiais.</p>
+ <div class="fgrid" id="fgrid"></div>
+ <h3 class="fh3">Legislação, IVA e equipamento</h3>
+ <ol class="fger" id="fger"></ol>
 </section>
 <footer>Protótipo académico · Administração de Publicidade e Marketing · 2026/2027 · Afonso Pereira, Martim Silvano, Ibrahimo Cassamo e Samuel Roldão.<br>Dados fictícios e preços ilustrativos: nada é cobrado nem enviado. Os cartões são recriações aproximadas, sem relação oficial com os operadores.</footer>
 </div>
 
-<div class="modal" id="modal"><div class="box"><div class="hd"><b id="m-t"></b><button class="x" id="m-x" aria-label="Fechar">✕</button></div><video id="m-v" controls playsinline preload="metadata"></video></div></div>
+<div class="modal" id="modal"><div class="mbox"><div class="hd"><b id="m-t"></b><button class="x" id="m-x" aria-label="Fechar">✕</button></div><div class="devwrap" data-modal><div class="dev"><div class="btns"><i></i><i></i><i></i><i></i><i></i></div><video id="m-v" controls playsinline preload="metadata"></video></div></div></div></div>
 
+<script src="fontes.js"></script>
 <script>
+/* fontes por país, a partir de fontes.js */
+(function(){const F=window.FONTES, by={};Object.entries(F.cartoes).forEach(([k,v])=>(by[v.p]=by[v.p]||[]).push(v));
+ const host=u=>new URL(u).hostname.replace(/^www\./,'');
+ document.getElementById('fgrid').innerHTML=Object.keys(F.paises).filter(p=>by[p]).map(p=>`<div class="fpais"><h3>${F.paises[p]}</h3>${by[p].map(v=>`<div class="fit"><b>${v.cart}</b><span>${v.ent}</span>${v.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} · ${host(u)}</a>`).join('')}</div>`).join('')}</div>`).join('');
+ document.getElementById('fger').innerHTML=F.gerais.map(([t,e,u])=>`<li><b>${t}</b>: ${e}. <a href="${u}" target="_blank" rel="noopener">${u}</a></li>`).join('');})();
+</script>
+<script src="i18n/i18n.js"></script>
+<script>
+addEventListener('pd-lang',e=>{document.getElementById('vnote').hidden=e.detail==='pt'});
+/* escala o iPhone para caber na janela, sem cortar */
+function escala(){document.querySelectorAll('.devwrap').forEach(w=>{const box=w.parentElement.getBoundingClientRect();
+ const k=Math.min(1,(innerHeight-(w.closest('.hero')?110:w.dataset.modal!=null?100:64))/902,(w.dataset.modal!=null?innerWidth-32:Math.max(240,box.width))/430);w.style.setProperty('--k',k.toFixed(4))})}
+addEventListener('resize',escala);escala();
 const GUIAS=[['comprar','Comprar um cartão novo',16],['espanha','Um cartão de Espanha',16],['carregar','Carregar um passe',8],['validar','Validar com o telemóvel',4],['juntar','Juntar um cartão que já tenho',4],['renovar','Renovar a partir de um aviso',7],['pagar','Pagamentos e faturas',13]];
 const DUR=window.DURACOES||{};
 let atual=GUIAS[0];
 const $=s=>document.querySelector(s);
-function pick(g){atual=g;$('#g-name').textContent=g[1];$('#g-len').textContent=g[2]+' passos';$('#intro').classList.remove('off');$('#g-frame').src='app.html';
+function pick(g){atual=g;$('#g-name').textContent=g[1];$('#g-len').textContent=g[2]+' passos';$('#intro').classList.remove('off');$('#g-frame').src='app.html?moldura=1';
  $('#g-say').textContent='Carrega em «Começar».';$('#g-n').textContent='00';$('#g-tot').textContent='/ '+String(g[2]).padStart(2,'0');$('#g-rail').style.width='0';
  document.querySelectorAll('#guides button').forEach(b=>b.classList.toggle('on',b.dataset.g===g[0]))}
 $('#guides').innerHTML=GUIAS.map(g=>`<button data-g="${g[0]}">${g[1]}</button>`).join('');
 document.querySelectorAll('#guides button').forEach(b=>b.onclick=()=>pick(GUIAS.find(g=>g[0]===b.dataset.g)));
-$('#g-start').onclick=()=>{$('#intro').classList.add('off');$('#g-frame').src='app.html?guia='+atual[0]+'&modo=guia'};
+$('#g-start').onclick=()=>{$('#intro').classList.add('off');$('#g-frame').src='app.html?moldura=1&guia='+atual[0]+'&modo=guia'};
 $('#g-next').onclick=()=>{$('#g-frame').contentWindow.postMessage({tipo:'seguinte'},'*')};
 window.addEventListener('message',e=>{const d=e.data||{};if(d.tipo==='passo'){$('#g-say').textContent=d.txt;$('#g-n').textContent=String(d.i).padStart(2,'0');$('#g-tot').textContent='/ '+String(d.n).padStart(2,'0');$('#g-rail').style.width=(d.i/d.n*100)+'%'}
  if(d.tipo==='fim'){$('#g-say').textContent='Fim do guia. Agora experimenta à vontade, ou escolhe outro guia.';$('#g-rail').style.width='100%'}});

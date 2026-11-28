@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Passe Digital · protótipo</title>
+<script>if(/[?&]moldura=1/.test(location.search))document.documentElement.classList.add('fr')</script>
 <style>
 @font-face{font-family:'Bricolage Grotesque';src:url(fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
 @font-face{font-family:'Geist';src:url(fonts/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -22,16 +23,23 @@ input,select{font:inherit}
 .top h2{font-family:var(--head);font-weight:800;font-size:19px;letter-spacing:-.01em;margin:0;flex:1}
 .ib{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#fff;box-shadow:0 6px 18px rgba(11,27,52,.08)}
 .ib svg{width:20px;height:20px}
-.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 20px 120px;scrollbar-width:none}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 20px 128px;scrollbar-width:none}
 .body::-webkit-scrollbar{display:none}
 .note{font-size:11.5px;color:var(--ink3);text-align:center;margin:18px 0 0}
+.note a{color:var(--blue);text-decoration:none;font-weight:500}
 /* barra de baixo */
-.tabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:rgba(244,245,249,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:30}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink3);min-width:62px;position:relative}
-.tab svg{width:22px;height:22px}
-.tab.on{color:var(--blue)}
-.tab .badge{position:absolute;top:-2px;right:18px;background:#E5484D;color:#fff;font-size:10px;font-weight:600;border-radius:9px;padding:1px 5px}
+.tabs{position:absolute;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;padding:6px;border-radius:32px;background:rgba(255,255,255,.74);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 32px -6px rgba(11,27,52,.18),0 2px 6px rgba(11,27,52,.06),inset 0 1px 0 #fff;z-index:30}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:500;color:var(--ink2);padding:7px 0 6px;border-radius:26px;position:relative;transition:background .35s var(--ease),color .35s}
+.tab svg{width:23px;height:23px}
+.tab.on{color:var(--blue);background:rgba(20,86,240,.09)}
+.tab .badge{position:absolute;top:2px;left:calc(50% + 4px);background:#E5484D;color:#fff;font-size:10px;font-weight:600;border-radius:9px;padding:1px 5px;box-shadow:0 0 0 2px #fff}
 /* carteira */
+.sub{font-size:13px;color:var(--ink3);margin:2px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 16px;padding:2px 20px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:14px;background:#fff;font-size:13px;font-weight:500;color:var(--ink2);box-shadow:0 1px 0 rgba(11,27,52,.04),0 4px 12px rgba(11,27,52,.05);transition:background .3s var(--ease),color .3s}
+.chips button.on{background:var(--ink);color:#fff}
+.flag{width:18px;height:12px;border-radius:2.5px;flex:none;display:inline-block;vertical-align:-1px;overflow:hidden}.chips button em{font-style:normal;opacity:.55;font-size:12px}
 .banner{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;margin:2px 0 16px;box-shadow:0 8px 22px rgba(11,27,52,.06);font-size:13.5px;text-align:left;width:100%}
 .banner svg{width:18px;height:18px;color:var(--blue);flex:none}
 .stack{position:relative;transition:height .45s var(--ease)}
@@ -55,6 +63,16 @@ input,select{font:inherit}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px;align-content:start}
 .kv dt{color:var(--ink3)}.kv dd{margin:0;font-weight:600}
 .back .ft{font-size:8.5px;color:var(--ink3);margin-top:auto}
+/* holograma (estilo B, adaptado do componente HoloCard) */
+.card.holo{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.card.holo .flip{transition:none;will-change:transform}
+.card .L{position:absolute;pointer-events:none}
+.card .grain{inset:0;opacity:.3;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .02' numOctaves='2' seed='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
+.card .film{inset:-30%;mix-blend-mode:soft-light;opacity:calc(var(--ho,.5) * .55);background:linear-gradient(115deg,#ffd9ec 0%,#ffe6cf 12%,#fff6c9 22%,#d4f7e4 34%,#c9ecff 46%,#d9d4ff 58%,#f6d0ff 70%,#ffd9ec 82%,#ffe6cf 100%);background-size:300% 300%;background-position:var(--hx,50%) var(--hy,50%);-webkit-mask-image:radial-gradient(85% 110% at var(--mx,50%) var(--my,35%),#000 0%,rgba(0,0,0,.55) 50%,rgba(0,0,0,.15) 85%);mask-image:radial-gradient(85% 110% at var(--mx,50%) var(--my,35%),#000 0%,rgba(0,0,0,.55) 50%,rgba(0,0,0,.15) 85%)}
+.card .film2{inset:-30%;mix-blend-mode:color;opacity:calc(var(--ho,.5) * .275);background:conic-gradient(from var(--ca,0deg) at var(--mx,50%) var(--my,35%),#ff9ad5,#ffc58f,#fff08f,#9ff0c6,#8fd6ff,#b8a6ff,#ff9ad5);-webkit-mask-image:radial-gradient(60% 80% at var(--mx,50%) var(--my,35%),#000,transparent 75%);mask-image:radial-gradient(60% 80% at var(--mx,50%) var(--my,35%),#000,transparent 75%)}
+.card .lines{inset:0;mix-blend-mode:soft-light;opacity:calc(var(--ho,.5) * .275);background:repeating-linear-gradient(115deg,rgba(255,255,255,.9) 0 1px,transparent 1px 3px)}
+.card .streak{inset:-40%;mix-blend-mode:soft-light;opacity:.9;transform:translateX(var(--st,-60%));background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.95) 49%,rgba(255,255,255,.95) 51%,transparent 58%)}
+.card .glare{inset:0;mix-blend-mode:screen;background:radial-gradient(45% 65% at var(--mx,50%) var(--my,35%),rgba(255,255,255,.4),rgba(255,255,255,0) 65%)}
 /* detalhe */
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:10px;padding:5px 10px;background:#E7F6F1;color:var(--ok)}
 .pill.w{background:#FBF1E2;color:var(--warn)}.pill.r{background:#FDECEC;color:#C2352F}.pill.b{background:#E9EFFE;color:var(--blue)}
@@ -129,16 +147,30 @@ input,select{font:inherit}
 .finger{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(20,86,240,.22);border:2.5px solid #1456F0;z-index:95;transition:left .7s var(--ease),top .7s var(--ease),transform .15s;pointer-events:none;box-shadow:0 6px 18px rgba(11,27,52,.25)}
 .finger.tap{transform:scale(.78);background:rgba(20,86,240,.35)}
 .hidden{display:none!important}
+.lflag{width:26px;height:26px;display:block}
+.sbar,.hbar{display:none}
+html.fr .sbar{display:flex;position:absolute;left:0;right:0;top:0;height:54px;z-index:120;pointer-events:none;color:var(--ink);font-weight:600}
+html.fr .sbar .tm{position:absolute;left:0;width:138px;top:17px;text-align:center;font-size:17px;letter-spacing:-.01em}
+html.fr .sbar .ic{position:absolute;right:0;width:138px;top:19px;display:flex;justify-content:center;gap:6px;align-items:center}
+html.fr .hbar{display:block;position:absolute;left:50%;bottom:8px;width:139px;height:5px;margin-left:-69.5px;border-radius:3px;background:var(--ink);z-index:120;pointer-events:none}
+html.fr .top{padding-top:62px}
+html.fr .tabs{bottom:26px}
+html.fr .gcap{top:56px}
+html.fr .toast{top:58px}
+html.fr .sheet{padding-bottom:40px}
 </style>
 </head>
 <body>
 <div class="app" id="app">
+<div class="sbar" aria-hidden="true"><span class="tm">9:41</span><span class="ic"><svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="8" width="3.2" height="4" rx="1"/><rect x="5" y="5.5" width="3.2" height="6.5" rx="1"/><rect x="10" y="3" width="3.2" height="9" rx="1"/><rect x="15" y="0" width="3.2" height="12" rx="1"/></svg><svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8.5.7 10.2 10.2 0 0 0 1.3 3.6l1.2 1.2a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2a6.8 6.8 0 0 0-9.6 0l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.4c.5 0 1 .2 1.3.5L8.5 11 7.2 9.7c.3-.3.8-.5 1.3-.5z"/></svg><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2.4" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg></span></div>
+<div class="hbar" aria-hidden="true"></div>
 
 <!-- ===== Carteira ===== -->
 <section class="screen" id="s-wallet">
-  <div class="top"><h1>Carteira</h1>
+  <div class="top"><div style="flex:1"><h1>Carteira</h1><p class="sub" id="w-sub"></p></div>
     <button class="ib" id="b-add" aria-label="Adicionar cartão"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <div class="body" id="wallet-body">
+    <div class="chips" id="chips"></div>
     <button class="banner" id="banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="banner-t"></span></button>
     <div id="wallet"></div>
     <p class="note">Protótipo académico · dados fictícios · preços ilustrativos · nada é cobrado nem enviado</p>
@@ -160,6 +192,7 @@ input,select{font:inherit}
     </div>
     <div class="sec">Títulos no cartão</div><div class="box" id="cd-titles"></div>
     <div class="sec">Últimas utilizações</div><div class="box" id="cd-hist"></div>
+    <p class="note" id="cd-fonte"></p>
   </div>
 </section>
 
@@ -212,6 +245,22 @@ const SILH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.o
 
 /* ================= Sistemas e cartões ================= */
 /* Referências visuais: lojas e páginas oficiais (navegante, andante, CP, Move-C, CRTM, ATM). Recriação aproximada, sem logótipos oficiais. */
+/* bandeiras desenhadas (os emojis de bandeira não aparecem no Windows) */
+const FLAG=(body)=>`<svg class="flag" viewBox="0 0 18 12" aria-hidden="true">${body}<rect x=".25" y=".25" width="17.5" height="11.5" rx="2.2" fill="none" stroke="rgba(0,0,0,.12)" stroke-width=".5"/></svg>`;
+const V3=(a,b,c)=>FLAG(`<rect width="6" height="12" fill="${a}"/><rect x="6" width="6" height="12" fill="${b}"/><rect x="12" width="6" height="12" fill="${c}"/>`);
+const H3=(a,b,c,m=4)=>FLAG(`<rect width="18" height="4" fill="${a}"/><rect y="4" width="18" height="4" fill="${b}"/><rect y="8" width="18" height="4" fill="${c}"/>`);
+const PAISES={
+ PT:{n:'Portugal',loc:'Portugal',moeda:'EUR',iva:6,f:FLAG('<rect width="7" height="12" fill="#046A38"/><rect x="7" width="11" height="12" fill="#DA291C"/><circle cx="7" cy="6" r="2.4" fill="#FFE900"/><circle cx="7" cy="6" r="1.4" fill="#DA291C"/>')},
+ FR:{n:'França',loc:'France',moeda:'EUR',iva:10,f:V3('#002654','#fff','#CE1126')},
+ UK:{n:'Reino Unido',loc:'United Kingdom',moeda:'GBP',iva:0,f:FLAG('<rect width="18" height="12" fill="#012169"/><path d="M0 0l18 12M18 0L0 12" stroke="#fff" stroke-width="2.4"/><path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1"/><path d="M9 0v12M0 6h18" stroke="#fff" stroke-width="4"/><path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="2.2"/>')},
+ NL:{n:'Países Baixos',loc:'Nederland',moeda:'EUR',iva:9,f:H3('#AE1C28','#fff','#21468B')},
+ BE:{n:'Bélgica',loc:'België · Belgique',moeda:'EUR',iva:6,f:V3('#1a1a1a','#FDDA24','#EF3340')},
+ DE:{n:'Alemanha',loc:'Deutschland',moeda:'EUR',iva:7,f:H3('#1a1a1a','#DD0000','#FFCE00')},
+ IT:{n:'Itália',loc:'Italia',moeda:'EUR',iva:10,f:V3('#009246','#fff','#CE2B37')},
+ PL:{n:'Polónia',loc:'Polska',moeda:'PLN',iva:8,f:FLAG('<rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#DC143C"/>')},
+ ES:{n:'Espanha',loc:'España',moeda:'EUR',iva:10,f:FLAG('<rect width="18" height="12" fill="#AA151B"/><rect y="3" width="18" height="6" fill="#F1BF00"/>')},
+};
+const ORDEM=['PT','ES','FR','UK','NL','BE','DE','IT','PL'];
 const SYS={
  navegante:{nome:'navegante®',sub:'Lisboa · Área Metropolitana',pais:'PT',op:'Transportes Metropolitanos de Lisboa',hd:'#2B2B2B',preco:7,
    perfis:['Normal','Jovem até 23 anos (gratuito)','Sénior 65+','Criança 4–12 anos'],
@@ -231,6 +280,36 @@ const SYS={
  tmob:{nome:'T-mobilitat',sub:'Barcelona · Espanha',pais:'ES',op:'Autoritat del Transport Metropolità',hd:'#13A383',preco:4.5,
    perfis:['Normal','Jove (até 25 anos)','Sènior 65+'],
    titulos:[{n:'T-usual · 30 dies',d:'Viagens ilimitadas · 1 zona',p:21.35,dias:30},{n:'T-jove · 90 dies',d:'Viagens ilimitadas · até 25 anos',p:45.5,dias:90},{n:'T-casual · 10 viatges',d:'Saldo de viagens',p:12.15,zap:true}]},
+ suma:{nome:'SUMA',sub:'València · Espanha',pais:'ES',op:'Autoritat de Transport Metropolità de València',hd:'#E2562B',preco:4.4,
+   perfis:['Normal','Jove (até 30 anos)','Menor de 15 (Móbilis14, gratuito)'],
+   titulos:[{n:'SUMA Mensual · 1 zona',d:'30 dias · metro, elétrico e autocarro · com o desconto de 2026',p:21,dias:30},{n:'SUMA Mensual Jove',d:'30 dias · até 30 anos',p:14.9,dias:30},{n:'SUMA 10',d:'10 viagens · 1 zona',p:5.4,zap:true}]},
+ barik:{nome:'Barik',sub:'Bilbau · Bizkaia',pais:'ES',op:'Consorcio de Transportes de Bizkaia',hd:'#E30613',preco:3,
+   perfis:['Normal','Gazte (até 25 anos)','Giza · 65+ e deficiência'],
+   titulos:[{n:'Bidai Oro · zona 1',d:'30 dias · viagens ilimitadas · com o desconto de 2026',p:30.25,dias:30},{n:'Gazte Oro · zona 1',d:'30 dias · até 25 anos',p:21.4,dias:30},{n:'Moedero (saldo)',d:'Metro desde 0,61 € por viagem',p:10,zap:true}]},
+ ctas:{nome:'Tarjeta Consorcio',sub:'Sevilha · Área metropolitana',pais:'ES',op:'Consorcio de Transporte Metropolitano del Área de Sevilla',hd:'#2E9E48',preco:1.5,
+   perfis:['Normal'],
+   titulos:[{n:'Saldo · 10 €',d:'Autocarros metropolitanos, metro e elétrico',p:10,zap:true},{n:'Saldo · 20 €',d:'Autocarros metropolitanos, metro e elétrico',p:20,zap:true}]},
+ navigo:{nome:'Passe Navigo',sub:'Paris · Île-de-France',pais:'FR',op:'Île-de-France Mobilités',hd:'#1E2A45',preco:0,
+   perfis:['Normal','Sénior 62+ (Navigo Senior)','Jovem até 26 (Imagine R)'],
+   titulos:[{n:'Navigo Mois',d:'Um mês · todas as zonas',p:90.8,dias:30},{n:'Navigo Semaine',d:'Uma semana · todas as zonas',p:32.4,dias:7},{n:'Navigo Senior',d:'Um mês · 62 anos ou mais',p:45.4,dias:30}]},
+ oyster:{nome:'Oyster',sub:'Londres · Reino Unido',pais:'UK',op:'Transport for London',hd:'#0019A8',preco:10.5,
+   perfis:['Adult','16+ Zip (50 % no pay as you go)','60+ Oyster photocard'],
+   titulos:[{n:'7 Day Travelcard · zonas 1–2',d:'7 dias · metro, autocarro e comboio',p:44.7,dias:7},{n:'Monthly Travelcard · zonas 1–2',d:'Um mês · metro, autocarro e comboio',p:171.7,dias:30},{n:'Pay as you go · £20',d:'Teto diário de £8.90 nas zonas 1–2',p:20,zap:true}]},
+ ovchip:{nome:'OV-chipkaart',sub:'Amesterdão · Países Baixos',pais:'NL',op:'Translink · GVB Amsterdam',hd:'#C4007A',preco:7.5,
+   perfis:['Normal','Jovem 4–18 anos'],
+   titulos:[{n:'GVB Maandkaart',d:'Um mês · metro, elétrico e autocarro em Amesterdão',p:129,dias:30},{n:'GVB Maandkaart 4–18',d:'Um mês · dos 4 aos 18 anos',p:85,dias:30},{n:'Saldo · 20 €',d:'Para viajar em todo o país',p:20,zap:true}]},
+ mobib:{nome:'MOBIB',sub:'Bruxelas · Bélgica',pais:'BE',op:'STIB-MIVB',hd:'#D6001C',preco:6,
+   perfis:['Normal','12–24 anos'],
+   titulos:[{n:'Abonnement mensuel',d:'Um mês · metro, elétrico e autocarro',p:56,dias:30},{n:'Abonnement 12–24',d:'Um ano · dos 12 aos 24 anos',p:12,dias:365}]},
+ vbb:{nome:'VBB-fahrCard',sub:'Berlim · Alemanha',pais:'DE',op:'BVG · Verkehrsverbund Berlin-Brandenburg',hd:'#E8B400',preco:0,
+   perfis:['Normal'],
+   titulos:[{n:'Deutschlandticket',d:'Um mês · transportes locais e regionais em toda a Alemanha',p:63,dias:30},{n:'VBB-Umweltkarte AB',d:'Um mês · Berlim zonas A e B',p:113,dias:30},{n:'4-Fahrten-Karte AB',d:'4 viagens · Berlim AB',p:12.4,zap:true}]},
+ atm:{nome:'Tessera ATM',sub:'Milão · Itália',pais:'IT',op:'ATM Azienda Trasporti Milanesi',hd:'#E8731E',preco:10,
+   perfis:['Normal','Under 27','Over 65'],
+   titulos:[{n:'Abbonamento mensile',d:'Um mês · rede urbana de Milão',p:39,dias:30},{n:'Abbonamento mensile Under 27',d:'Um mês · até 27 anos',p:22,dias:30},{n:'Abbonamento mensile Over 65',d:'Um mês · 65 anos ou mais',p:32.5,dias:30}]},
+ wkm:{nome:'Warszawska Karta Miejska',sub:'Varsóvia · Polónia',pais:'PL',op:'Zarząd Transportu Miejskiego w Warszawie',hd:'#C8102E',preco:0,
+   perfis:['Normal','Ulgowy (reduzido)','70+ (gratuito)'],
+   titulos:[{n:'Bilet 30-dniowy · zona 1',d:'30 dias · metro, elétrico e autocarro',p:110,dias:30},{n:'Bilet 30-dniowy ulgowy · zona 1',d:'30 dias · bilhete reduzido',p:55,dias:30}]},
  portalegre:{nome:'Portalegre',sub:'Portalegre · Transportes Urbanos',pais:'PT',op:'Transportes urbanos de Portalegre',hd:'#3A6B4B',preco:5,brevemente:true,perfis:['Normal'],titulos:[]},
 };
 
@@ -273,10 +352,39 @@ function art(sys){ /* frente de cada cartão em SVG (viewBox 856x540) */
   <text x="56" y="300" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="92" letter-spacing="-2">T-mobilitat</text>
   <text x="56" y="86" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".9">ATM · ÀREA DE BARCELONA</text>
   <g fill="none" stroke="#fff" stroke-width="5" opacity=".9"><rect x="620" y="430" width="44" height="34" rx="7"/><rect x="684" y="430" width="44" height="34" rx="7"/><rect x="748" y="430" width="44" height="34" rx="7"/></g></svg>`;
+ case 'barik': return `<svg class="art" ${V}><rect width="856" height="540" fill="#E30613"/><g fill="none" stroke="#fff" stroke-width="9" opacity=".9" stroke-linecap="round">${[0,1,2,3,4,5,6].map(i=>`<path d="M${640-i*34} 540 C ${640-i*34} ${300-i*10}, ${700+i*4} ${170-i*14}, ${770+i*20} ${210-i*22}"/>`).join('')}</g>
+  <text x="56" y="420" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="120" letter-spacing="-4">barik</text><text x="60" y="86" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".9">BIZKAIA · CTB</text></svg>`;
+ case 'ctas': return `<svg class="art" ${V}><rect width="856" height="540" fill="#B5DDB0"/><g opacity=".18" fill="#2E7D3A">${Array.from({length:22},(_,i)=>`<rect x="0" y="${150+i*18}" width="856" height="2"/>`).join('')}</g><rect width="856" height="140" fill="#2E9E48"/>
+  <text x="48" y="62" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="27">Consorcio de Transporte Metropolitano</text><text x="48" y="100" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="25" opacity=".92">Área de Sevilla</text>
+  <g fill="none" stroke="#fff" stroke-width="5"><circle cx="640" cy="70" r="34"/><circle cx="724" cy="70" r="34"/><circle cx="808" cy="70" r="34"/></g>
+  <g fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="700" font-size="20" text-anchor="middle"><text x="640" y="77">BUS</text><text x="724" y="77">M</text><text x="808" y="77">T</text></g>
+  <text x="48" y="330" fill="#1F6B32" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="64" letter-spacing="-1">tarjeta verde</text><text x="800" y="500" fill="#E08A3C" font-family="Geist,Segoe UI,sans-serif" font-weight="700" font-size="30" text-anchor="end">0154 2298 7731</text></svg>`;
+ case 'navigo': return `<svg class="art" ${V}><rect width="856" height="540" fill="#6CB4E6"/><path d="M0 0h470v150H0z" fill="#1E2A45"/><circle cx="520" cy="560" r="360" fill="#fff" opacity=".12"/>
+  <text x="44" y="70" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="30">île de France</text><text x="44" y="112" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="30">mobilités</text>
+  <text transform="translate(790 470) rotate(-90)" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="104" letter-spacing="-2">navigo</text></svg>`;
+ case 'suma': return `<svg class="art" ${V}><defs><linearGradient id="sug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F06A33"/><stop offset="1" stop-color="#C83E1E"/></linearGradient></defs><rect width="856" height="540" fill="url(#sug)"/>
+  <g fill="none" stroke="#fff" stroke-width="3" opacity=".25">${[0,1,2,3,4].map(i=>`<circle cx="760" cy="120" r="${60+i*55}"/>`).join('')}</g>
+  <text x="56" y="330" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="132" letter-spacing="-4">SUMA</text><text x="60" y="86" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".92">ÀREA DE VALÈNCIA · ATMV</text></svg>`;
+ case 'oyster': return `<svg class="art" ${V}><rect width="856" height="540" fill="#0019A8"/><path d="M856 0v540H520C640 420 700 240 856 0z" fill="#0A2FC4"/>
+  <text x="56" y="320" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="124" letter-spacing="-3">Oyster</text><text x="60" y="86" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".9">TRANSPORT FOR LONDON</text>
+  <g fill="none" stroke="#fff" stroke-width="5" opacity=".9"><rect x="620" y="430" width="44" height="34" rx="7"/><rect x="684" y="430" width="44" height="34" rx="7"/><rect x="748" y="430" width="44" height="34" rx="7"/></g></svg>`;
+ case 'ovchip': return `<svg class="art" ${V}><rect width="856" height="540" fill="#F6F3EE"/><path d="M0 380 C 260 300, 560 470, 856 360 V540H0z" fill="#FF0099"/><circle cx="740" cy="130" r="58" fill="#FF0099"/><circle cx="740" cy="130" r="26" fill="#F6F3EE"/>
+  <text x="56" y="250" fill="#1A1A1A" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="88" letter-spacing="-2">OV-chipkaart</text><text x="60" y="86" fill="#1A1A1A" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".7">PERSOONLIJK</text></svg>`;
+ case 'mobib': return `<svg class="art" ${V}><rect width="856" height="540" fill="#D6001C"/><path d="M500 540 L856 120 V540z" fill="#A80016"/><path d="M620 540 L856 260 V540z" fill="#7E0012"/>
+  <text x="56" y="320" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="124" letter-spacing="-3">MOBIB</text><text x="60" y="86" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".9">STIB · MIVB · BRUXELLES</text></svg>`;
+ case 'vbb': return `<svg class="art" ${V}><rect width="856" height="540" fill="#F0D722"/><rect y="400" width="856" height="140" fill="#1A1A1A"/><g fill="none" stroke="#1A1A1A" stroke-width="4" opacity=".25">${[0,1,2,3].map(i=>`<path d="M${520+i*60} 0 L${720+i*60} 400"/>`).join('')}</g>
+  <text x="56" y="290" fill="#1A1A1A" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="100" letter-spacing="-3">fahrCard</text><text x="60" y="86" fill="#1A1A1A" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".75">BVG · VBB BERLIN</text>
+  <text x="56" y="486" fill="#F0D722" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="30">Deutschlandticket</text></svg>`;
+ case 'atm': return `<svg class="art" ${V}><rect width="856" height="540" fill="#F2F0EC"/><rect width="856" height="150" fill="#E8731E"/><path d="M0 470h856v70H0z" fill="#E8731E"/>
+  <text x="56" y="100" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="72" letter-spacing="-1">ATM</text><text x="250" y="96" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="26" opacity=".95">Milano</text>
+  <text x="56" y="330" fill="#3A3A3A" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="78" letter-spacing="-2">tessera</text></svg>`;
+ case 'wkm': return `<svg class="art" ${V}><rect width="856" height="540" fill="#fff"/><rect width="856" height="190" fill="#C8102E"/><rect y="190" width="856" height="26" fill="#F7C600"/>
+  <text x="56" y="88" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="34">Warszawska</text><text x="56" y="138" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="34">Karta Miejska</text>
+  <text x="56" y="360" fill="#C8102E" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="84" letter-spacing="-2">WKM</text><text x="58" y="420" fill="#6E6E6E" font-family="Geist,Segoe UI,sans-serif" font-size="24">ZTM Warszawa</text></svg>`;
  default: return `<svg class="art" ${V}><rect width="856" height="540" fill="#3A6B4B"/><text x="56" y="300" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="80">Portalegre</text><text x="56" y="360" fill="#D7E8DC" font-family="Geist,Segoe UI,sans-serif" font-size="28">Design a confirmar</text></svg>`;
  }
 }
-const CHIPPOS={navegante:'left:6.5%;top:15%',andante:'left:6.5%;top:62%;display:none',cp:'left:6.5%;top:36%',movec:'left:72%;top:66%;display:none',madrid:'left:6.5%;top:40%;display:none',tmob:'left:6.5%;top:58%',portalegre:'left:6.5%;top:15%'};
+const CHIPPOS={navegante:'left:6.5%;top:15%',andante:'left:6.5%;top:62%;display:none',cp:'left:6.5%;top:36%',movec:'left:72%;top:66%;display:none',madrid:'left:6.5%;top:40%;display:none',tmob:'left:6.5%;top:58%',portalegre:'left:6.5%;top:15%',barik:'left:6.5%;top:32%',ctas:'left:6.5%;top:66%',navigo:'left:6.5%;top:36%',suma:'left:6.5%;top:66%',oyster:'left:6.5%;top:66%',ovchip:'left:6.5%;top:56%;display:none',mobib:'left:6.5%;top:66%',vbb:'left:6.5%;top:62%;display:none',atm:'left:72%;top:34%',wkm:'left:72%;top:52%'};
 
 function frontHTML(c){
  const s=SYS[c.sys]; let extra='';
@@ -284,27 +392,61 @@ function frontHTML(c){
    extra=`<div style="position:absolute;right:7%;top:30%;width:17%;aspect-ratio:35/45;border-radius:5px;overflow:hidden;border:2px solid rgba(255,255,255,.8)"><img src="${c.foto||SILH}" style="width:100%;height:100%;object-fit:cover"></div>
    <div class="ttx" style="position:absolute;left:6.5%;bottom:9%;color:#fff;font-size:11px;font-weight:600;line-height:1.3">${esc(c.nomeCartao||c.nome)}<br><span style="opacity:.85;font-weight:400">${c.num}</span></div>`;
  }
+ const fam=c.fam?`<span class="tag" style="right:4%;bottom:6%">${esc(c.fam)}</span>`:'';
  const st=c.estado==='pedido'?'<span class="tag" style="right:4%;bottom:6%;background:#FBF1E2;color:#B06F10">A caminho · já funciona na app</span>':'';
- return `<div class="face f">${art(c.sys)}<div class="chip" style="${CHIPPOS[c.sys]||''}"></div>${extra}${st}</div>`;
+ return `<div class="face f">${art(c.sys)}<div class="chip" style="${CHIPPOS[c.sys]||''}"></div>${extra}${fam}${st}${HOLO}</div>`;
 }
 function backHTML(c){
  const s=SYS[c.sys]; const t=c.titulos[0];
- return `<div class="face b back"><div class="hd" style="background:${s.hd}"><span>${esc(s.nome)}</span><span>${s.pais==='PT'?'Portugal':'España'}</span></div>
+ return `<div class="face b back"><div class="hd" style="background:${s.hd}"><span>${esc(s.nome)}</span><span>${PAISES[s.pais].loc}</span></div>
   <div class="row"><div class="ph"><img src="${c.foto||SILH}" alt=""></div>
   <dl class="kv"><dt>Titular</dt><dd>${esc(c.nome)}</dd><dt>N.º</dt><dd>${c.num}</dd><dt>Perfil</dt><dd>${esc(c.perfil)}</dd><dt>Válido até</dt><dd>${c.valCartao}</dd></dl></div>
   <div class="ft">${esc(s.op)} · Pessoal e intransmissível</div></div>`;
 }
+const HOLO='<div class="L grain"></div><div class="L film"></div><div class="L film2"></div><div class="L lines"></div><div class="L streak"></div><div class="L glare"></div>';
+/* física do HoloCard: inclinar, arrastar para rodar com inércia, tocar para virar */
+function holo(card){
+ card.classList.add('holo'); const fl=card.querySelector('.flip'), M=12;
+ const s={tx:0,ty:0,ttx:0,tty:0,ry:card.classList.contains('flipped')?180:0,vry:0,drag:false,lastX:0,lastT:0,moved:0,lx:.5,ly:.35,tlx:.5,tly:.35};
+ s.target=s.ry;
+ (function loop(){
+  if(!card.isConnected)return;
+  s.tx+=(s.ttx-s.tx)*.12;s.ty+=(s.tty-s.ty)*.12;s.lx+=(s.tlx-s.lx)*.12;s.ly+=(s.tly-s.ly)*.12;
+  if(!s.drag){s.vry*=.95;s.ry+=s.vry;if(Math.abs(s.vry)<1.2)s.ry+=(s.target-s.ry)*.09;else s.target=Math.round(s.ry/180)*180}
+  const ry=s.ry+s.ty, spin=((ry%360)+360)%360, sw=Math.sin(spin*Math.PI/180);
+  fl.style.transform=`rotateX(${s.tx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+  const mx=s.lx*100+sw*40,my=s.ly*100, st=card.style;
+  st.setProperty('--mx',mx+'%');st.setProperty('--my',my+'%');st.setProperty('--hx',mx*1.6+'%');st.setProperty('--hy',my*1.2+'%');
+  st.setProperty('--ho',(.45+Math.min(.5,(Math.abs(s.tx)+Math.abs(s.ty))/26+Math.abs(sw)*.4)).toFixed(3));
+  st.setProperty('--ca',(s.ty*6+spin)+'deg');st.setProperty('--st',(s.ty*4+sw*60)+'%');
+  card.classList.toggle('flipped',Math.round(s.target/180)%2!==0);
+  requestAnimationFrame(loop);
+ })();
+ card.onpointermove=e=>{const r=card.getBoundingClientRect();const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;s.tlx=px;s.tly=py;
+  if(!s.drag){if(e.pointerType==='mouse'){s.tty=(px-.5)*2*M;s.ttx=-(py-.5)*2*M}}
+  else{const now=performance.now(),dx=e.clientX-s.lastX;s.ry+=dx*.6;s.vry=dx*.6/Math.max(1,(now-s.lastT)/16);s.lastX=e.clientX;s.lastT=now;s.moved+=Math.abs(dx)}};
+ card.onpointerdown=e=>{s.drag=true;s.moved=0;s.lastX=e.clientX;s.lastT=performance.now();s.vry=0};
+ card.onpointerup=card.onpointercancel=()=>{if(!s.drag)return;s.drag=false;if(s.moved>=4)s.target=Math.round((s.ry+s.vry*8)/180)*180};
+ card.onpointerleave=()=>{s.ttx=0;s.tty=0;s.tlx=.5;s.tly=.35;if(s.drag){s.drag=false;s.target=Math.round((s.ry+s.vry*8)/180)*180}};
+ /* um toque (ou o guia) vira o cartão */
+ card.onclick=()=>{if(s.moved>=4){s.moved=0;return}s.vry=0;s.target=Math.round(s.ry/180)*180+180};
+ card._holo=s;
+}
+window.addEventListener('deviceorientation',e=>{if(e.beta==null)return;document.querySelectorAll('.card.holo').forEach(c=>{const s=c._holo;if(!s)return;s.ttx=Math.max(-12,Math.min(12,-(e.beta-45)*.5));s.tty=Math.max(-12,Math.min(12,e.gamma*.6));s.tlx=.5+e.gamma/90;s.tly=.5+(e.beta-45)/90})});
 function cardHTML(c,cls=''){return `<div class="card ${cls}" data-id="${c.id}"><div class="flip">${frontHTML(c)}${backHTML(c)}</div></div>`}
 function miniHTML(sys){return `<div class="mini"><div class="card"><div class="flip"><div class="face f">${art(sys)}</div></div></div></div>`}
 function esc(t){return String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 const preco=(t,perfil)=>(!t.zap&&/gratuito/.test(perfil||''))?0:t.p;
-const eur=v=>v.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+/* moedas: euro, libra (Reino Unido) e złoty (Polónia); cada operador cobra na sua moeda */
+let CUR='EUR', CTX='navegante'; /* moeda e sistema do ecrã atual */
+const moedaDe=sys=>(PAISES[SYS[sys].pais]||{}).moeda||'EUR';
+const eur=(v,m=CUR)=>{const n=v.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2});return m==='GBP'?'£'+n:m==='PLN'?n+' zł':n+' €'};
 
 /* ================= Estado (dados fictícios) ================= */
 const hoje=new Date(2026,10,28);
 const fmt=d=>d.toLocaleDateString('pt-PT',{day:'numeric',month:'short',year:'numeric'}).replace('.','');
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-let seq=4;
+let seq=11;
 const ST={cards:[
  {id:'c1',sys:'navegante',nome:'Rita Almeida',nomeCartao:'Rita Almeida',num:'0412 7781 2093',perfil:'Normal',valCartao:'nov 2031',foto:null,estado:'ativo',
   titulos:[{n:'Passe navegante metropolitano',fim:addD(hoje,5),tipo:'passe'}],zap:3.40,hist:[['Metro · Baixa-Chiado','hoje 08:12'],['Carris 728 · Cais do Sodré','ontem 18:40'],['Fertagus · Pragal','ontem 08:05']]},
@@ -314,6 +456,20 @@ const ST={cards:[
   titulos:[{n:'Passe Ferroviário Verde · 30 dias',fim:addD(hoje,19),tipo:'passe'}],zap:0,hist:[['Regional · Lisboa > Évora','20 nov 07:40'],['Intercidades · Évora > Lisboa','20 nov 19:10']]},
  {id:'c4',sys:'madrid',nome:'Rita Almeida',num:'TTP 0021 4400 1187',perfil:'Joven (até 26 anos)',valCartao:'jun 2031',foto:null,estado:'ativo',
   titulos:[{n:'Abono Joven 30 días',fim:addD(hoje,-3),tipo:'passe'}],zap:0,hist:[['Metro · Sol','2 out 11:20'],['EMT 27 · Castellana','1 out 17:45']]},
+ {id:'c5',sys:'navegante',nome:'Tomás Almeida',nomeCartao:'Tomás Almeida',num:'0412 9930 5518',perfil:'Jovem até 23 anos (gratuito)',valCartao:'ago 2029',foto:null,estado:'ativo',fam:'Tomás · filho',
+  titulos:[{n:'Passe navegante metropolitano',fim:addD(hoje,22),tipo:'passe'}],zap:0,hist:[['Carris 758 · Escola Pedro Nunes','hoje 07:55'],['Metro · Rato','ontem 16:30']]},
+ {id:'c6',sys:'andante',nome:'Graça Almeida',num:'2210 4471 0093',perfil:'Sénior 65+',valCartao:'fev 2031',foto:null,estado:'ativo',fam:'Graça · mãe',
+  titulos:[{n:'Passe Andante Municipal',fim:addD(hoje,14),tipo:'passe'}],zap:1.80,hist:[['STCP 200 · Bolhão','24 nov 10:20']]},
+ {id:'c7',sys:'barik',nome:'Rita Almeida',num:'B 3108 4472 9015',perfil:'Gazte (até 25 anos)',valCartao:'mai 2030',foto:null,estado:'ativo',
+  titulos:[{n:'Gazte Oro · zona 1',fim:addD(hoje,9),tipo:'passe'}],zap:4.20,hist:[['Metro Bilbao · Moyua','22 nov 09:12'],['Bizkaibus A3247 · Getxo','21 nov 18:05']]},
+ {id:'c8',sys:'suma',nome:'Rita Almeida',num:'SU 6620 1847 3309',perfil:'Jove (até 30 anos)',valCartao:'out 2030',foto:null,estado:'ativo',
+  titulos:[],zap:0,hist:[['Metrovalencia · Xàtiva','3 nov 10:40']]},
+ {id:'c9',sys:'navigo',nome:'Rita Almeida',nomeCartao:'Rita Almeida',num:'NV 0921 3340 7781',perfil:'Normal',valCartao:'jan 2031',foto:null,estado:'ativo',
+  titulos:[{n:'Navigo Semaine',fim:addD(hoje,3),tipo:'passe'}],zap:0,hist:[['Métro 1 · Châtelet','hoje 09:30'],['RER B · Gare du Nord','ontem 17:12']]},
+ {id:'c10',sys:'oyster',nome:'Rita Almeida',num:'0634 9917 2281',perfil:'Adult',valCartao:'—',foto:null,estado:'ativo',
+  titulos:[],zap:12.40,hist:[['Tube · King’s Cross St Pancras','14 out 08:44'],['Bus 73 · Oxford Circus','13 out 16:20']]},
+ {id:'c11',sys:'wkm',nome:'Rita Almeida',nomeCartao:'Rita Almeida',num:'WKM 4410 0283',perfil:'Normal',valCartao:'dez 2030',foto:null,estado:'ativo',
+  titulos:[{n:'Bilet 30-dniowy · zona 1',fim:addD(hoje,17),tipo:'passe'}],zap:0,hist:[['Metro M1 · Centrum','20 nov 08:15']]},
 ],perfil:{nome:'Rita Almeida Santos',nif:'234 567 891',email:'rita@exemplo.pt',tel:'912 345 678',doc:'Cartão de Cidadão · verificado'},pag:[],alerts:[{id:'a1',card:'c1',t:'O passe navegante metropolitano termina daqui a 5 dias',s:'Renova já para não ficares sem viajar',acao:'renew'},{id:'a2',card:'c4',t:'O Abono Joven de Madrid terminou',s:'Reativa-o antes da próxima viagem',acao:'renew'}]};
 
 /* ================= Navegação ================= */
@@ -334,13 +490,19 @@ function cardState(c){
  const p=c.titulos.find(t=>t.tipo==='passe');
  if(c.estado==='pedido')return['b','Cartão a caminho · já ativo na app'];
  if(p){const d=Math.round((p.fim-hoje)/864e5); if(d<0)return['r','Passe terminado'];if(d<=7)return['w',`Passe termina em ${d} dias`];return['',`Passe válido até ${fmt(p.fim)}`]}
- if(c.zap>0)return['',`Saldo ${eur(c.zap)}`];return['w','Sem títulos carregados'];
+ if(c.zap>0)return['',`Saldo ${eur(c.zap,moedaDe(c.sys))}`];return['w','Sem títulos carregados'];
 }
+let WF='todos';
+const nCart=n=>n+(n===1?' cartão':' cartões');
 function renderWallet(){
- const w=$('#wallet'); const pt=ST.cards.filter(c=>SYS[c.sys].pais==='PT'), es=ST.cards.filter(c=>SYS[c.sys].pais==='ES');
- const grp=(lst,lab)=>lst.length?`<div class="cflag">${lab}</div><div class="stack" style="height:calc(${lst.length-1}*64px + (100vw - 40px) / 1.586)">${lst.map((c,i)=>`<div class="slot" style="transform:translateY(${i*64}px);z-index:${i}">${cardHTML(c)}</div>`).join('')}</div>`:'';
- w.innerHTML=grp(pt,'Portugal · '+pt.length+' cartões')+grp(es,'Espanha · '+es.length+(es.length>1?' cartões':' cartão'));
- w.querySelectorAll('.stack').forEach(s=>{const W=s.clientWidth;s.style.height=((s.children.length-1)*64+W/1.586)+'px'});
+ const w=$('#wallet'); const ps=ORDEM.filter(p=>ST.cards.some(c=>SYS[c.sys].pais===p));
+ if(WF!=='todos'&&!ps.includes(WF))WF='todos';
+ $('#w-sub').textContent=nCart(ST.cards.length)+' · '+ps.length+(ps.length===1?' país':' países');
+ $('#chips').innerHTML=`<button data-f="todos" class="${WF==='todos'?'on':''}">Todos <em>${ST.cards.length}</em></button>`+ps.map(p=>`<button data-f="${p}" class="${WF===p?'on':''}">${PAISES[p].f}${PAISES[p].n} <em>${ST.cards.filter(c=>SYS[c.sys].pais===p).length}</em></button>`).join('');
+ $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{WF=b.dataset.f;renderWallet()});
+ const grp=p=>{const lst=ST.cards.filter(c=>SYS[c.sys].pais===p);return lst.length?`<div class="cflag">${PAISES[p].n} · ${nCart(lst.length)}</div><div class="stack">${lst.map((c,i)=>`<div class="slot" style="transform:translateY(${i*60}px);z-index:${i}">${cardHTML(c)}</div>`).join('')}</div>`:''};
+ w.innerHTML=(WF==='todos'?ps:[WF]).map(grp).join('');
+ w.querySelectorAll('.stack').forEach(s=>{const W=s.clientWidth;s.style.height=((s.children.length-1)*60+W/1.586)+'px'});
  w.querySelectorAll('.card').forEach(el=>el.onclick=()=>openCard(el.dataset.id));
  const a=ST.alerts[0]; $('#banner').classList.toggle('hidden',!a); if(a){$('#banner-t').textContent=a.t;$('#banner').onclick=()=>openCard(a.card)}
  $('#badge').textContent=ST.alerts.length; $('#badge').classList.toggle('hidden',!ST.alerts.length);
@@ -349,12 +511,13 @@ window.addEventListener('resize',()=>{if(cur==='s-wallet')renderWallet()});
 
 /* ================= Detalhe ================= */
 function openCard(id){
- sel=ST.cards.find(c=>c.id===id); const c=sel, s=SYS[c.sys];
+ sel=ST.cards.find(c=>c.id===id); const c=sel, s=SYS[c.sys]; CUR=moedaDe(c.sys); CTX=c.sys;
  $('#cd-title').textContent=s.nome+' · '+s.sub.split(' · ')[0];
- $('#cd-card').innerHTML=cardHTML(c); $('#cd-card .card').onclick=e=>e.currentTarget.classList.toggle('flipped');
- const [k,t]=cardState(c); $('#cd-pills').innerHTML=`<span class="pill ${k}">${t}</span><span class="pill b">${s.pais==='PT'?'Portugal':'Espanha'} · ${esc(c.perfil)}</span>`;
+ $('#cd-card').innerHTML=cardHTML(c); holo($('#cd-card .card'));
+ const [k,t]=cardState(c); $('#cd-pills').innerHTML=`<span class="pill ${k}">${t}</span><span class="pill b">${PAISES[s.pais].f} ${PAISES[s.pais].n} · ${esc(c.perfil)}</span>`;
  $('#cd-titles').innerHTML=(c.titulos.map(t=>{const d=Math.round((t.fim-hoje)/864e5);return `<div class="li"><span class="ic">${I.pass}</span><span class="t"><b>${esc(t.n)}</b><span>${d<0?'Terminou a '+fmt(t.fim):'Válido até '+fmt(t.fim)}</span></span></div>`}).join('')+
    `<div class="li"><span class="ic">${I.coin}</span><span class="t"><b>Saldo pré-pago</b><span>Para viagens avulsas</span></span><span class="r">${eur(c.zap)}</span></div>`);
+ const fo=window.FONTES&&FONTES.cartoes[c.sys]; $('#cd-fonte').innerHTML=fo?`Fonte oficial: <a href="${fo.links[0][1]}" target="_blank" rel="noopener">${esc(fo.ent)} ↗</a>`:'';
  $('#cd-hist').innerHTML=c.hist.map(([a,b])=>`<div class="li"><span class="ic">${I.bus}</span><span class="t"><b>${esc(a)}</b><span>${b}</span></span></div>`).join('')||'<div class="li"><span class="t"><span>Ainda sem viagens</span></span></div>';
  $('#a-react').style.opacity=c.titulos.some(t=>t.fim<hoje)?1:.45;
  go('s-card',1);
@@ -381,14 +544,15 @@ function openLoad(renew){
 const METODOS={wallet:['Apple Pay · Google Pay','Confirmação com Face ID ou impressão digital',I.mb],mb:['MB WAY','912 345 678 · número de teste',I.mb],card:['Cartão bancário','Visa de teste •••• 4242',I.card],ref:['Referência Multibanco','Pagas num multibanco ou no homebanking',I.coin]};
 let metodo='mb';
 function paySheet(desc,valor,onok,op){
- op=op||'operador';
+ op=op||'operador'; if(CUR!=='EUR'&&(metodo==='mb'||metodo==='ref'))metodo='card';
  const draw=()=>{sheet(`<h3>Pagamento</h3><p class="m">Pagas ${esc(op)} ao preço do operador. A app não cobra nada.</p>
  <div class="pay"><span>${desc}</span><b>${eur(valor)}</b></div>
  <div class="pay"><span style="color:var(--ink3)">Recebe</span><span style="font-weight:600;font-size:13px;text-align:right;max-width:60%">${esc(op)}</span></div>
- <div class="pay"><span style="color:var(--ink3)">Taxa da app</span><span style="font-weight:600;color:var(--ok)">0,00 €</span></div>
+ <div class="pay"><span style="color:var(--ink3)">Taxa da app</span><span style="font-weight:600;color:var(--ok)">${eur(0)}</span></div>
  <label class="pay" style="cursor:pointer"><span style="color:var(--ink3)">Fatura com NIF</span><span style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px">${ST.perfil.nif}<input type="checkbox" id="p-nif" checked style="width:18px;height:18px;accent-color:#1456F0"></span></label>
  <div class="sec" style="margin:16px 2px 8px">Como queres pagar</div>
- ${Object.entries(METODOS).map(([k,[a,b,ic]])=>`<button class="opt ${metodo===k?'sel':''}" id="m-${k}" data-m="${k}"><span class="ic">${ic}</span><span style="flex:1"><b>${a}</b><span>${b}</span></span></button>`).join('')}
+ ${CUR!=='EUR'?`<p class="m" style="margin:0 2px 10px">Este operador cobra em ${CUR==='GBP'?'libras':'złoty'}. MB WAY e Multibanco só aceitam euros; com cartão, o teu banco converte ao câmbio do dia.</p>`:''}
+ ${Object.entries(METODOS).filter(([k])=>CUR==='EUR'||k==='wallet'||k==='card').map(([k,[a,b,ic]])=>`<button class="opt ${metodo===k?'sel':''}" id="m-${k}" data-m="${k}"><span class="ic">${ic}</span><span style="flex:1"><b>${a}</b><span>${b}</span></span></button>`).join('')}
  <button class="btn" id="p-go">Pagar ${eur(valor)}</button>
  <p class="note">Pagamento simulado · nada é cobrado · a app não guarda dados bancários</p>`);
  document.querySelectorAll('#sheet-c [data-m]').forEach(b=>b.onclick=()=>{metodo=b.dataset.m;draw()});
@@ -407,7 +571,8 @@ function confirmPay(desc,valor,onok,op,nif){
 }
 function receipt(desc,valor,onok,op,nif){
  const n='PD-'+String(Date.now()).slice(-8);
- const reg={n,desc,valor,op,met:METODOS[metodo][0],data:new Date(),nif};ST.pag.unshift(reg);
+ const pa=PAISES[SYS[CTX].pais];
+ const reg={n,desc,valor,op,met:METODOS[metodo][0],data:new Date(),nif,moeda:CUR,iva:pa.iva};ST.pag.unshift(reg);
  sheet(`<div class="ok"><div class="c">${I.check}</div><h3>Pago</h3><p class="m">${desc}</p></div>
  <div class="box" style="box-shadow:none;border:1.5px solid var(--line);margin-top:0">
  <div class="li"><span class="t"><span>Operação</span><b>${n}</b></span></div><div class="li"><span class="t"><span>Pago a</span><b>${esc(op)}</b></span></div>
@@ -419,13 +584,13 @@ function receipt(desc,valor,onok,op,nif){
  $('#p-done').onclick=()=>{closeSheet();onok()};
 }
 function fatura(reg,back){
- const base=reg.valor/1.06, iva=reg.valor-base;
+ const m=reg.moeda||'EUR', tx=reg.iva==null?6:reg.iva, base=reg.valor/(1+tx/100), iva=reg.valor-base;
  sheet(`<h3>Fatura-recibo</h3><p class="m">Emitida por ${esc(reg.op)} · documento de exemplo</p>
  <div class="box" style="box-shadow:none;border:1.5px solid var(--line);margin-top:0">
  <div class="li"><span class="t"><span>N.º</span><b>FR ${reg.n.slice(3)}/2026</b></span><span class="t" style="text-align:right"><span>Data</span><b>${fmt(reg.data)}</b></span></div>
  <div class="li"><span class="t"><span>Cliente</span><b>${esc(ST.perfil.nome)}</b></span><span class="t" style="text-align:right"><span>NIF</span><b>${reg.nif?ST.perfil.nif:'—'}</b></span></div>
- <div class="li"><span class="t"><b>${reg.desc}</b><span>Base ${eur(base)} · IVA 6 % ${eur(iva)}</span></span><span class="r">${eur(reg.valor)}</span></div>
- <div class="li"><span class="t"><span>Pago com</span><b>${reg.met}</b></span><span class="t" style="text-align:right"><span>Total</span><b style="font-family:var(--head);font-size:18px">${eur(reg.valor)}</b></span></div></div>
+ <div class="li"><span class="t"><b>${reg.desc}</b><span>${tx?`Base ${eur(base,m)} · IVA ${String(tx).replace('.',',')} % ${eur(iva,m)}`:'Transporte de passageiros: isento de IVA (taxa zero)'}</span></span><span class="r">${eur(reg.valor,m)}</span></div>
+ <div class="li"><span class="t"><span>Pago com</span><b>${reg.met}</b></span><span class="t" style="text-align:right"><span>Total</span><b style="font-family:var(--head);font-size:18px">${eur(reg.valor,m)}</b></span></div></div>
  <p class="note">Valores ilustrativos</p><button class="btn" id="f-ok">Fechar</button>`);
  $('#f-ok').onclick=back||closeSheet;
 }
@@ -465,9 +630,12 @@ function renderProfile(){
  ${li('pf-din',I.globe,'Como funciona o dinheiro','Pagas ao operador; a app não te cobra')}</div>
  <div class="sec">Privacidade e apoio</div><div class="box">
  ${li('pf-rgpd',I.check,'Privacidade e dados','O que guardamos, exportar ou apagar a conta')}
+ ${window.PD_I18N&&PD_I18N.LANGS.length>1?li('pf-lang',I.globe,'Idioma',PD_I18N.LANGS.find(x=>x[0]===PD_I18N.lang)[1]):''}
  ${li('pf-apoio',I.bell,'Apoio','Perguntas frequentes e contacto')}</div>
  <p class="note">Protótipo académico · Administração de Publicidade e Marketing · 2026/2027</p>`;
- $('#pf-pag').onclick=()=>{sheet(`<h3>Pagamentos e faturas</h3><p class="m">Cada pagamento tem fatura do operador.</p>`+(ST.pag.map((p,i)=>`<button class="opt" data-i="${i}"><span class="ic">${I.coin}</span><span style="flex:1"><b>${p.desc}</b><span>${fmt(p.data)} · ${p.met}</span></span><b style="font-family:var(--head)">${eur(p.valor)}</b></button>`).join('')||'<p class="m">Faz um carregamento e a fatura aparece aqui.</p>')+'<button class="btn g" id="x-ok">Fechar</button>');
+ if($('#pf-lang'))$('#pf-lang').onclick=()=>{const I18=window.PD_I18N;if(!I18)return;sheet(`<h3>Idioma</h3><p class="m">A app muda logo de idioma. Os nomes dos cartões e dos títulos ficam como o operador os escreve.</p>`+I18.LANGS.map(([c,n])=>`<button class="opt ${I18.lang===c?'sel':''}" data-l="${c}" data-noi18n><span class="ic" style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)">${I18.flag(c)}</span><span style="flex:1"><b>${n}</b></span></button>`).join(''));
+  document.querySelectorAll('#sheet-c [data-l]').forEach(b=>b.onclick=()=>{I18.set(b.dataset.l);closeSheet();setTimeout(()=>$('#tab-profile').click(),350)})};
+ $('#pf-pag').onclick=()=>{sheet(`<h3>Pagamentos e faturas</h3><p class="m">Cada pagamento tem fatura do operador.</p>`+(ST.pag.map((p,i)=>`<button class="opt" data-i="${i}"><span class="ic">${I.coin}</span><span style="flex:1"><b>${p.desc}</b><span>${fmt(p.data)} · ${p.met}</span></span><b style="font-family:var(--head)">${eur(p.valor,p.moeda)}</b></button>`).join('')||'<p class="m">Faz um carregamento e a fatura aparece aqui.</p>')+'<button class="btn g" id="x-ok">Fechar</button>');
   document.querySelectorAll('#sheet-c [data-i]').forEach(b=>b.onclick=()=>fatura(ST.pag[+b.dataset.i],()=>$('#pf-pag').click()));$('#x-ok').onclick=closeSheet};
  $('#pf-met').onclick=()=>{sheet(`<h3>Métodos de pagamento</h3><p class="m">A app não guarda os dados do cartão: ficam com o prestador de pagamentos autorizado pelo Banco de Portugal.</p>
   ${Object.entries(METODOS).map(([k,[a,b,ic]])=>`<button class="opt ${metodo===k?'sel':''}" data-m="${k}"><span class="ic">${ic}</span><span style="flex:1"><b>${a}</b><span>${b}</span></span>${metodo===k?'<span class="pill b">Principal</span>':''}</button>`).join('')}
@@ -514,18 +682,16 @@ $('#buy-back').onclick=()=>{if(B.step>0){B.step--;renderBuy()}else{go('s-wallet'
 function renderBuy(){
  $('#buy-steps').innerHTML=BUYSTEPS.map((_,i)=>`<i class="${i<=B.step?'on':''}"></i>`).join('');
  $('#buy-title').textContent=BUYSTEPS[B.step];
- const b=$('#buy-body'); const s=B.sys&&SYS[B.sys];
- if(B.step===0){b.innerHTML=`<p class="m" style="color:var(--ink2)">Onde vais usar o cartão?</p>
-  <button class="opt" data-p="PT"><span class="ic" style="font-size:20px">🇵🇹</span><span><b>Portugal</b><span>Lisboa, Porto, Coimbra, Portalegre e comboios CP</span></span></button>
-  <button class="opt" data-p="ES"><span class="ic" style="font-size:20px">🇪🇸</span><span><b>Espanha</b><span>Madrid e Barcelona</span></span></button>`;
+ const b=$('#buy-body'); const s=B.sys&&SYS[B.sys]; CUR=B.sys?moedaDe(B.sys):'EUR'; if(B.sys)CTX=B.sys;
+ if(B.step===0){b.innerHTML=`<p class="m" style="color:var(--ink2)">Onde vais usar o cartão?</p>`+ORDEM.map(p=>[p,PAISES[p]]).map(([p,v])=>{const l=Object.values(SYS).filter(x=>x.pais===p);return `<button class="opt" data-p="${p}"><span class="ic" style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)"><span style="transform:scale(1.5);display:flex">${v.f}</span></span><span style="flex:1"><b>${v.n}</b><span>${[...new Set(l.map(x=>x.sub.split(' · ')[0]))].join(', ')}</span></span><em style="font-style:normal;font-size:12px;color:var(--ink3)">${l.length}</em></button>`}).join('');
   b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{B.pais=x.dataset.p;B.step=1;renderBuy()})}
  if(B.step===1){const l=Object.entries(SYS).filter(([k,v])=>v.pais===B.pais);
-  b.innerHTML=`<p class="m" style="color:var(--ink2)">Escolhe o cartão da cidade ou da rede.</p>`+l.map(([k,v])=>`<button class="opt" data-s="${k}" ${v.brevemente?'style="opacity:.55"':''}>${miniHTML(k)}<span style="flex:1"><b>${esc(v.nome)}</b><span>${esc(v.sub)}${v.brevemente?' · em breve':''}</span></span><b style="font-family:var(--head);font-size:14px">${eur(v.preco)}</b></button>`).join('')+`<p class="note">Preço de emissão do cartão · ilustrativo</p>`;
+  b.innerHTML=`<p class="m" style="color:var(--ink2)">Escolhe o cartão da cidade ou da rede.</p>`+l.map(([k,v])=>`<button class="opt" data-s="${k}" ${v.brevemente?'style="opacity:.55"':''}>${miniHTML(k)}<span style="flex:1"><b>${esc(v.nome)}</b><span>${esc(v.sub)}${v.brevemente?' · em breve':''}</span></span><b style="font-family:var(--head);font-size:14px">${v.brevemente?'':eur(v.preco,moedaDe(k))}</b></button>`).join('')+`<p class="note">Preço de emissão do cartão · ilustrativo</p>`;
   b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{if(SYS[x.dataset.s].brevemente)return toast('Em breve');B.sys=x.dataset.s;B.step=2;renderBuy()})}
  if(B.step===2){b.innerHTML=`<div style="max-width:320px;margin:0 auto 14px">${cardHTML({id:'p',sys:B.sys,nome:'',num:'',perfil:'',valCartao:'',titulos:[],foto:null})}</div><p class="m" style="color:var(--ink2)">Que tipo de cartão queres? Cada perfil segue as regras do operador.</p>`+
   s.perfis.map(p=>`<button class="opt" data-f="${esc(p)}"><span class="ic">${I.user}</span><span style="flex:1"><b>${esc(p)}</b><span>${/Jovem|Joven|Jove|Sub23|Estud|4_18/.test(p)?'Pede comprovativo de idade ou de estudante':/65/.test(p)?'Pede comprovativo de idade':/Criança|Infantil/.test(p)?'Pede os dados do representante legal':'Tarifa geral'}</span></span></button>`).join('');
   b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{B.perfil=x.dataset.f;B.step=3;renderBuy()})}
- if(B.step===3){const d=B.dados, pt=B.pais==='PT';
+ if(B.step===3){const d=B.dados, pt=B.pais!=='ES';
   b.innerHTML=`<p class="m" style="color:var(--ink2)">Os mesmos dados que o operador pede no balcão.</p>
   <div class="fld"><label>Nome completo</label><input id="f-nome" value="${esc(d.nome||'')}" placeholder="Nome e apelidos"></div>
   <div class="fld"><label>Nome no cartão</label><input id="f-nc" value="${esc(d.nc||'')}" placeholder="Como aparece no cartão"></div>
@@ -549,7 +715,7 @@ function renderBuy(){
   <p class="m" style="color:var(--ink2)">Queres carregar já um título?</p>`+
   s.titulos.map((t,i)=>`<button class="opt ${B.titulo===i?'sel':''}" data-t="${i}"><span class="ic">${t.zap?I.coin:I.pass}</span><span style="flex:1"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></span><b style="font-family:var(--head)">${eur(preco(t,B.perfil))}</b></button>`).join('')+
   `<button class="opt ${B.titulo===-1?'sel':''}" data-t="-1"><span class="ic">${I.card}</span><span style="flex:1"><b>Só o cartão</b><span>Carregas depois</span></span></button><button class="btn" id="f-next">Seguinte</button>`;
-  $('#b-prev .card').onclick=e=>e.currentTarget.classList.toggle('flipped');
+  holo($('#b-prev .card'));
   b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{B.titulo=+x.dataset.t;renderBuy()});
   $('#f-next').onclick=()=>{if(B.titulo==null)B.titulo=-1;B.step=6;renderBuy()}}
  if(B.step===6){const t=B.titulo>=0?s.titulos[B.titulo]:null; const tp=t?preco(t,B.perfil):0; const tot=s.preco+tp;
@@ -562,7 +728,7 @@ function renderBuy(){
 }
 function finishBuy(){
  const s=SYS[B.sys], t=B.titulo>=0?s.titulos[B.titulo]:null;
- const num=(B.pais==='PT'?'':'ES ')+String(Math.floor(1e11+Math.random()*9e11)).replace(/(\d{4})(?=\d)/g,'$1 ');
+ const num=(B.pais==='PT'?'':B.pais+' ')+String(Math.floor(1e11+Math.random()*9e11)).replace(/(\d{4})(?=\d)/g,'$1 ');
  const c={id:'c'+(++seq),sys:B.sys,nome:B.dados.nome,nomeCartao:B.dados.nc||B.dados.nome,num,perfil:B.perfil,valCartao:'nov 2031',foto:B.foto,estado:'pedido',
   titulos:t&&!t.zap?[{n:t.n,fim:addD(hoje,t.dias),tipo:'passe'}]:[],zap:t&&t.zap?t.p:0,hist:[]};
  ST.cards.push(c); go('s-wallet',-1); renderWallet(); toast('Cartão '+s.nome+' adicionado');
@@ -609,7 +775,8 @@ async function runGuide(){
   const r=el.getBoundingClientRect(), a=app.getBoundingClientRect();
   const x=r.left-a.left+r.width/2, y=r.top-a.top+r.height/2;
   cap.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span><span>${txt}</span>`;
-  if(y<150){cap.style.top='auto';cap.style.bottom='96px'}else{cap.style.bottom='auto';cap.style.top=''}
+  const fr=document.documentElement.classList.contains('fr'), tabsOn=!$('#tabs').classList.contains('hidden')&&!$('#sheet').classList.contains('on');
+  if(y<a.height-260){cap.style.top='auto';cap.style.bottom=(tabsOn?(fr?110:96):(fr?34:16))+'px'}else{cap.style.bottom='auto';cap.style.top=''}
   if(inIframe&&MODE!=='video')cap.style.display='none';
   if(inIframe)parent.postMessage({tipo:'passo',i:i+1,n,txt},'*');
   if(MODE==='video'){
@@ -628,5 +795,7 @@ async function runGuide(){
 renderWallet();
 if(GUIDE)setTimeout(runGuide,300);
 </script>
+<script src="fontes.js"></script>
+<script src="i18n/i18n.js"></script>
 </body>
 </html>

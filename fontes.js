@@ -1,0 +1,36 @@
+/* Fontes oficiais de cada cartão: a entidade que o emite e as páginas de onde vêm os preços, perfis e títulos.
+   Todas as ligações foram abertas e verificadas em novembro de 2026. */
+window.FONTES = {
+  paises: { PT: 'Portugal', ES: 'Espanha', FR: 'França', UK: 'Reino Unido', NL: 'Países Baixos', BE: 'Bélgica', DE: 'Alemanha', IT: 'Itália', PL: 'Polónia' },
+  cartoes: {
+    navegante: { cart: 'navegante®', p: 'PT', ent: 'Transportes Metropolitanos de Lisboa (TML)', links: [['Cartões navegante', 'https://www.navegante.pt/viajar/cartoes']] },
+    andante: { cart: 'Andante', p: 'PT', ent: 'Transportes Intermodais do Porto (TIP)', links: [['andante.pt', 'https://andante.pt/'], ['Comprar o cartão Andante · gov.pt', 'https://www.gov.pt/servicos/comprar-o-cartao-andante']] },
+    cp: { cart: 'Cartão CP', p: 'PT', ent: 'CP – Comboios de Portugal', links: [['Passe Ferroviário Verde', 'https://www.cp.pt/passageiros/pt/descontos-vantagens/passe-ferroviario-verde']] },
+    movec: { cart: 'MOVE-C', p: 'PT', ent: 'AGIT – Região de Coimbra · CP', links: [['Move-C · Mobilidade Intermodal da Região de Coimbra', 'https://www.cp.pt/info/w/move-c']] },
+    madrid: { cart: 'Tarjeta Transporte Público', p: 'ES', ent: 'Consorcio Regional de Transportes de Madrid (CRTM)', links: [['Tarjeta Transporte Público Personal', 'https://crtm.es/tarjeta-transporte-publico-personal']] },
+    tmob: { cart: 'T-mobilitat', p: 'ES', ent: 'Autoritat del Transport Metropolità (ATM Barcelona)', links: [['T-mobilitat', 'https://t-mobilitat.atm.cat/']] },
+    suma: { cart: 'SUMA', p: 'ES', ent: 'FGV · Metrovalencia (ATMV)', links: [['Tarifes · Targeta SUMA', 'https://www.metrovalencia.es/ca/tarifes/']] },
+    barik: { cart: 'Barik', p: 'ES', ent: 'Consorcio de Transportes de Bizkaia (CTB)', links: [['Cómo funciona Barik', 'https://www.ctb.eus/es/como-funciona-barik']] },
+    ctas: { cart: 'Tarjeta Consorcio', p: 'ES', ent: 'Consorcio de Transporte Metropolitano del Área de Sevilla (CTAS)', links: [['Tarjetas y tarifas', 'https://www.ctas.es/tarjetas-y-tarifas/informacion-y-solicitudes']] },
+    navigo: { cart: 'Passe Navigo', p: 'FR', ent: 'Île-de-France Mobilités (IDFM)', links: [['Passe Navigo', 'https://tzen4.iledefrance-mobilites.fr/titres-et-tarifs/supports/passe-navigo'], ['Tarifs 2026', 'https://tzen4.iledefrance-mobilites.fr/tarifs-titre-de-transport-en-commun-2026']] },
+    oyster: { cart: 'Oyster', p: 'UK', ent: 'Transport for London (TfL)', links: [['What is an Oyster card', 'https://tfl.gov.uk/how-to-pay/oyster-card/what-is-an-oyster-card/'], ['Fares from March 2026 · MD3464', 'https://www.london.gov.uk/md3464-march-2026-transport-london-fare-changes']] },
+    ovchip: { cart: 'OV-chipkaart', p: 'NL', ent: 'Trans Link Systems (Translink) · GVB', links: [['Persoonlijke OV-chipkaart', 'https://www.ov-chipkaart.nl/persoonlijke-ov-chipkaart'], ['GVB tarieven', 'https://www.gvb.nl/tarieven']] },
+    mobib: { cart: 'MOBIB', p: 'BE', ent: 'STIB-MIVB (Bruxelas)', links: [['MOBIB', 'https://www.stib-mivb.be/buy/all-your-journeys-with-mobib'], ['Abonnement mensuel', 'https://www.stib-mivb.be/campagne/move-unlimited']] },
+    vbb: { cart: 'VBB-fahrCard · Deutschlandticket', p: 'DE', ent: 'Verkehrsverbund Berlin-Brandenburg (VBB) · BVG', links: [['VBB-fahrCard', 'https://www.vbb.de/tickets/tarifinformationen-services/vbb-fahrcard/'], ['Deutschlandticket · Bundesregierung', 'https://www.bundesregierung.de/breg-de/aktuelles/deutschlandticket-2134074'], ['VBB-Umweltkarte', 'https://www.vbb.de/tickets/monatskarten/vbb-umweltkarte/']] },
+    atm: { cart: 'Tessera ATM', p: 'IT', ent: 'ATM – Azienda Trasporti Milanesi', links: [['Tessera elettronica', 'https://www.atm.it/IT/VIAGGIACONNOI/ABBONAMENTI/Pagine/tessera_elettronica.aspx'], ['Abbonamenti', 'https://www.atm.it/IT/VIAGGIACONNOI/ABBONAMENTI/Pagine/Tipologie.aspx']] },
+    wkm: { cart: 'Warszawska Karta Miejska', p: 'PL', ent: 'Zarząd Transportu Miejskiego · Miasto st. Warszawa', links: [['Warszawska Karta Miejska', 'https://warszawa19115.pl/en/-/wyrobienie-warszawskiej-karty-miejskiej-wkm-'], ['Bilety długookresowe', 'https://warszawa19115.pl/-/bilety-d%C5%82ugookresowe-w-komunikacji-miejskiej']] },
+  },
+  gerais: [
+    ['Espanha · descontos nos passes em 2026', 'Real Decreto-ley 17/2025 · BOE', 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-26459'],
+    ['IVA · Portugal (6 %)', 'Código do IVA, Lista I · Portal das Finanças', 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx'],
+    ['IVA · Espanha (10 %)', 'Agencia Tributaria · Tipos de IVA 2026', 'https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/IVA/IVA_reperc/Tipos_IVA_2026_26_02_2026.pdf'],
+    ['IVA · França (10 %)', 'Code général des impôts, art. 279 · Légifrance', 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048827223'],
+    ['IVA · Países Baixos (9 %)', 'Belastingdienst · personenvervoer', 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/diensten_9_btw/personenvervoer'],
+    ['IVA · Alemanha (7 %)', 'UStG § 12', 'https://www.gesetze-im-internet.de/ustg_1980/__12.html'],
+    ['IVA · Bélgica (6 %)', 'Comissão Europeia · IVA no transporte de passageiros', 'https://taxation-customs.ec.europa.eu/document/download/b98dfd42-245a-40f5-b702-2680b68f4026_en?filename=report_passenger_transport.pdf'],
+    ['IVA · Itália (10 %)', 'Agenzia delle Entrate · Risposta n. 225/2019', 'https://www.agenziaentrate.gov.it/portale/documents/20143/1654699/Risposta+n.+225_2019.pdf/f426abd4-c1b2-741d-c0cc-1a3fa2bde9b2'],
+    ['IVA · Polónia (8 %)', 'Ustawa o VAT, załącznik nr 3 · biznes.gov.pl', 'https://media.biznes.gov.pl/v1/files/leaflets/667/Za%C5%82%C4%85cznik%203.pdf'],
+    ['IVA · Reino Unido (0 %)', 'HMRC · VAT Notice 744A', 'https://www.gov.uk/guidance/the-vat-treatment-of-passenger-transport-notice-744a'],
+    ['Ecrã do iPhone 18 Pro (402 × 874 pontos)', 'Apple · especificações técnicas', 'https://www.apple.com/ie/iphone-18-pro/specs/'],
+  ],
+};
