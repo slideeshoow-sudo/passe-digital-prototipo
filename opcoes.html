@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passe Digital · estilos de cartão</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url(fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Geist';src:url(fonts/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#F4F5F9;--ink:#0B1B34;--ink2:#4A5A75;--ink3:#6E7891;--blue:#1456F0;--line:#E4E8F2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Geist',system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+h1{font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(32px,4vw,48px);letter-spacing:-.02em;margin:0}
+h1 em{font-style:normal;color:var(--blue)}
+.lede{color:var(--ink2);font-size:17px;max-width:46em;margin:12px 0 18px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px}
+.pick button{font:inherit;border:0;border-radius:12px;padding:9px 14px;background:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(11,27,52,.06)}
+.pick button.on{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.opt{border-radius:28px;padding:26px;background:#fff;box-shadow:0 14px 40px rgba(11,27,52,.07);display:flex;flex-direction:column}
+.opt.dark{background:#000;color:#fff}
+.opt h2{font-family:'Bricolage Grotesque';font-weight:800;font-size:22px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.opt h2 span{font-family:'Bricolage Grotesque';font-weight:300;font-size:30px;color:#7F9DF3}
+.opt p{color:var(--ink2);margin:0 0 18px;font-size:14.5px}.opt.dark p{color:#A1A1AA}
+.stage{position:relative;width:100%;max-width:400px;margin:10px auto 26px;aspect-ratio:1.586;perspective:1100px;touch-action:none;user-select:none;cursor:grab}
+.shadow{position:absolute;left:10%;right:10%;bottom:-16px;height:36px;border-radius:50%;filter:blur(22px);background:rgba(40,40,60,.28);pointer-events:none}
+.opt.dark .shadow{background:rgba(255,255,255,.06)}
+.cardx{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 12px 30px -14px rgba(11,27,52,.45)}
+.face.b{transform:rotateY(180deg)}
+.face svg.art{position:absolute;inset:0;width:100%;height:100%}
+.chip{position:absolute;width:13%;aspect-ratio:1.3;border-radius:5px;background:linear-gradient(135deg,#E9D79A,#B89A4E 55%,#E6D08C);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+/* camadas holográficas (adaptadas do componente HoloCard) */
+.L{position:absolute;pointer-events:none}
+.grain{inset:0;opacity:.3;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .02' numOctaves='2' seed='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
+.film{inset:-30%;mix-blend-mode:var(--fb,multiply);opacity:calc(var(--ho,.6) * var(--foil,1));background:linear-gradient(115deg,#ffd9ec 0%,#ffe6cf 12%,#fff6c9 22%,#d4f7e4 34%,#c9ecff 46%,#d9d4ff 58%,#f6d0ff 70%,#ffd9ec 82%,#ffe6cf 100%);background-size:300% 300%;background-position:var(--hx,50%) var(--hy,50%);-webkit-mask-image:radial-gradient(85% 110% at var(--mx,50%) var(--my,50%),#000 0%,rgba(0,0,0,.55) 50%,rgba(0,0,0,.15) 85%);mask-image:radial-gradient(85% 110% at var(--mx,50%) var(--my,50%),#000 0%,rgba(0,0,0,.55) 50%,rgba(0,0,0,.15) 85%)}
+.film2{inset:-30%;mix-blend-mode:color;opacity:calc(var(--ho,.6) * .5 * var(--foil,1));background:conic-gradient(from var(--ca,0deg) at var(--mx,50%) var(--my,50%),#ff9ad5,#ffc58f,#fff08f,#9ff0c6,#8fd6ff,#b8a6ff,#ff9ad5);-webkit-mask-image:radial-gradient(60% 80% at var(--mx,50%) var(--my,50%),#000,transparent 75%);mask-image:radial-gradient(60% 80% at var(--mx,50%) var(--my,50%),#000,transparent 75%)}
+.lines{inset:0;mix-blend-mode:soft-light;opacity:calc(var(--ho,.6) * .5 * var(--foil,1));background:repeating-linear-gradient(115deg,rgba(255,255,255,.9) 0 1px,transparent 1px 3px)}
+.streak{inset:-40%;mix-blend-mode:soft-light;opacity:.9;transform:translateX(var(--st,0%));background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.95) 49%,rgba(255,255,255,.95) 51%,transparent 58%)}
+.glare{inset:0;mix-blend-mode:screen;background:radial-gradient(45% 65% at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45),rgba(255,255,255,0) 65%)}
+.pearl{background:linear-gradient(135deg,#fdfdfe 0%,#ececf1 38%,#f8f8fa 62%,#e2e2e8 100%);color:#1d1d1f}
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;margin-top:auto}
+.pros div{background:var(--bg);border-radius:14px;padding:12px}.opt.dark .pros div{background:#18181b}
+.pros b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:4px}
+.hint{font-size:12.5px;color:var(--ink3);text-align:center;margin:-12px 0 16px}
+.back{background:#fff;color:#0B1B34;padding:6% 6.5%;display:flex;flex-direction:column;font-size:12px}
+.back .hd{margin:-6% -6.5% 5%;padding:3.6% 6.5%;color:#fff;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;display:flex;justify-content:space-between}
+.back .row{display:flex;gap:5%}
+.back .ph{width:26%;aspect-ratio:35/45;border-radius:6px;overflow:hidden;background:#EEF2FD}
+.back dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0}.back dt{color:#6E7891}.back dd{margin:0;font-weight:600}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.wrap{padding:28px 16px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Quatro estilos para <em>os cartões</em></h1>
+<p class="lede">O mesmo cartão em quatro apresentações. Inclina o rato ou o telemóvel, arrasta para rodar e toca para virar. Escolhe o cartão a comparar:</p>
+<div class="pick" id="pick"></div>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+/* artes dos cartões: iguais às da app */
+const SILH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 45"><rect width="35" height="45" fill="#EEF2FD"/><path d="M8 20c0-8 4-12 9.5-12S27 12 27 20c0 3-1 6-2 8H10c-1-2-2-5-2-8z" fill="#3B2A22"/><ellipse cx="17.5" cy="20.5" rx="6.6" ry="7.8" fill="#E2B595"/><path d="M10.5 17c2-5 12-6 14 0-3-2-10-2.5-14 0z" fill="#3B2A22"/><path d="M4 45c1-8 6.5-12 13.5-12S30 37 31 45z" fill="#1456F0"/><rect x="15" y="27" width="5" height="6" fill="#E2B595"/></svg>');
+const C={
+ navegante:{n:'navegante® · Lisboa',hd:'#2B2B2B',wm:'navegante',chip:'left:6.5%;top:15%'},
+ andante:{n:'Andante · Porto',hd:'#5F6064',wm:'andante',chip:'display:none'},
+ cp:{n:'Cartão CP',hd:'#5E9A16',wm:'cp',chip:'left:6.5%;top:36%'},
+ madrid:{n:'Tarjeta Transporte Público · Madrid',hd:'#B5172A',wm:'TTP Madrid',chip:'display:none'},
+ tmob:{n:'T-mobilitat · Barcelona',hd:'#13A383',wm:'T-mobilitat',chip:'left:6.5%;top:58%'},
+};
+let ART={};
+fetch('app.html').then(r=>r.text()).then(src=>{
+ /* reutiliza a função art() da app para não haver duas versões dos cartões */
+ const f=src.slice(src.indexOf('function art(sys)'),src.indexOf('const CHIPPOS'));
+ ART=new Function(f+';return art;')(); build('navegante');
+});
+document.getElementById('pick').innerHTML=Object.entries(C).map(([k,v])=>`<button data-k="${k}">${v.n.split(' · ')[0]}</button>`).join('');
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>build(b.dataset.k));
+const back=(k)=>`<div class="face b back"><div class="hd" style="background:${C[k].hd}"><span>${C[k].n.split(' · ')[0]}</span><span>Rita Almeida</span></div><div class="row"><div class="ph"><img src="${SILH}" style="width:100%;height:100%"></div><dl><dt>Titular</dt><dd>Rita Almeida</dd><dt>N.º</dt><dd>0412 7781 2093</dd><dt>Perfil</dt><dd>Normal</dd><dt>Passe</dt><dd>válido até 3 dez</dd></dl></div></div>`;
+const HOLO='<div class="L grain"></div><div class="L film"></div><div class="L film2"></div><div class="L lines"></div><div class="L streak"></div><div class="L glare"></div>';
+const OPTS=[
+ {t:'Réplica fiel',d:'O cartão como é na realidade, plano, com uma sombra suave. Toca para ver o verso com a fotografia.',holo:false,
+  pros:['Reconhece-se logo o cartão do operador','Simples e rápido em qualquer telemóvel'],cons:['Menos «premium»','Sem efeito ao inclinar']},
+ {t:'Réplica com holograma',d:'O cartão real com o brilho holográfico do componente: muda de cor ao inclinar, roda ao arrastar.',holo:true,foil:.55,
+  pros:['Mantém o cartão real e ganha vida','Sensação de cartão físico na mão'],cons:['Mais pesado em telemóveis fracos','O brilho pode tapar cores claras']},
+ {t:'Cartão pérola',d:'Todos os cartões com o mesmo acabamento pérola do componente; o operador aparece como marca pequena.',pearl:true,holo:true,foil:1,
+  pros:['Muito coerente: todos iguais','Visual mais premium e próprio da app'],cons:['Perde-se a cor de cada operador','Menos fácil distinguir cartões à pressa']},
+ {t:'Estilo Apple Pay',d:'Fundo escuro como na Carteira do iPhone, cartões reais com um reflexo discreto.',holo:true,foil:.25,dark:true,
+  pros:['Igual ao que as pessoas já conhecem','As cores dos cartões sobressaem'],cons:['Foge do fundo claro da marca','Pede um modo escuro na app toda']},
+];
+function front(k,o){
+ if(o.pearl){return `<div class="face f pearl"><div class="L grain"></div>${HOLO}<div style="position:absolute;inset:0;padding:7% 7.5%;display:flex;flex-direction:column;justify-content:space-between">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:'Bricolage Grotesque';font-size:20px;letter-spacing:-.02em">${C[k].wm}</b><span style="font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,29,31,.5)">${C[k].n.split(' · ')[1]||'Portugal'}</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="chip" style="position:static;width:44px"></span><span style="width:14px;height:14px;border-radius:50%;background:${C[k].hd}"></span></div>
+  <div style="font-size:19px;letter-spacing:.06em;font-weight:500">0412 7781 2093</div>
+  <div style="display:flex;justify-content:space-between;align-items:end"><div><span style="display:block;font-size:10px;letter-spacing:.12em;color:rgba(29,29,31,.45)">TITULAR</span><b>RITA ALMEIDA</b></div><div style="text-align:right"><span style="display:block;font-size:10px;letter-spacing:.12em;color:rgba(29,29,31,.45)">PASSE ATÉ</span><b>03/12</b></div></div></div></div>`}
+ return `<div class="face f">${ART(k)}<div class="chip" style="${C[k].chip}"></div>${o.holo?HOLO:''}</div>`;
+}
+function build(k){
+ document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ document.getElementById('grid').innerHTML=OPTS.map((o,i)=>`<div class="opt ${o.dark?'dark':''}"><h2><span>${String.fromCharCode(65+i)}</span>${o.t}</h2><p>${o.d}</p>
+  <div class="stage"><div class="shadow"></div><div class="cardx" style="--foil:${o.foil||0};--fb:${o.pearl?'multiply':'soft-light'}">${front(k,o)}${back(k)}</div></div>
+  <div class="hint">${o.holo?'Inclina, arrasta para rodar, toca para virar':'Toca para virar'}</div>
+  <div class="pros"><div><b>A favor</b>${o.pros.join('<br>')}</div><div><b>Contra</b>${o.cons.join('<br>')}</div></div></div>`).join('');
+ document.querySelectorAll('.stage').forEach((st,i)=>holo(st,OPTS[i]));
+}
+/* física do componente HoloCard: inclinar, rodar com inércia, assentar numa face */
+function holo(stage,o){
+ const card=stage.querySelector('.cardx'), sh=stage.querySelector('.shadow'); const M=o.holo?14:6;
+ const s={tx:0,ty:0,ttx:0,tty:0,ry:0,vry:0,target:0,drag:false,lastX:0,lastT:0,moved:0,lx:.5,ly:.35,tlx:.5,tly:.35};
+ (function loop(){
+  s.tx+=(s.ttx-s.tx)*.12;s.ty+=(s.tty-s.ty)*.12;s.lx+=(s.tlx-s.lx)*.12;s.ly+=(s.tly-s.ly)*.12;
+  if(!s.drag){s.vry*=.95;s.ry+=s.vry;if(Math.abs(s.vry)<1.2)s.ry+=(s.target-s.ry)*.09;else s.target=Math.round(s.ry/180)*180}
+  const ry=s.ry+s.ty, spin=((ry%360)+360)%360, sw=Math.sin(spin*Math.PI/180);
+  card.style.transform=`rotateX(${s.tx}deg) rotateY(${ry}deg)`;
+  const mx=s.lx*100+sw*40,my=s.ly*100;
+  card.style.setProperty('--mx',mx+'%');card.style.setProperty('--my',my+'%');card.style.setProperty('--hx',mx*1.6+'%');card.style.setProperty('--hy',my*1.2+'%');
+  card.style.setProperty('--ho',(.45+Math.min(.5,(Math.abs(s.tx)+Math.abs(s.ty))/26+Math.abs(sw)*.4)).toFixed(3));
+  card.style.setProperty('--ca',(s.ty*6+spin)+'deg');card.style.setProperty('--st',(s.ty*4+sw*60)+'%');
+  sh.style.transform=`translateX(${-s.ty*1.4}px) scaleX(${(1-Math.abs(sw)*.45).toFixed(3)})`;
+  requestAnimationFrame(loop);
+ })();
+ stage.onpointermove=e=>{const r=stage.getBoundingClientRect();const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;s.tlx=px;s.tly=py;
+  if(!s.drag){if(e.pointerType==='mouse'){s.tty=(px-.5)*2*M;s.ttx=-(py-.5)*2*M}}
+  else if(o.holo){const now=performance.now(),dx=e.clientX-s.lastX;s.ry+=dx*.6;s.vry=dx*.6/Math.max(1,(now-s.lastT)/16);s.lastX=e.clientX;s.lastT=now;s.moved+=Math.abs(dx)}};
+ stage.onpointerdown=e=>{s.drag=true;s.moved=0;s.lastX=e.clientX;s.lastT=performance.now();s.vry=0;stage.setPointerCapture(e.pointerId)};
+ stage.onpointerup=stage.onpointercancel=()=>{if(!s.drag)return;s.drag=false;s.target=Math.round((s.ry+s.vry*8)/180)*180;if(s.moved<4){s.target=Math.round(s.ry/180)*180+180;s.vry=0}};
+ stage.onpointerleave=()=>{if(s.drag)return;s.ttx=0;s.tty=0;s.tlx=.5;s.tly=.35};
+ window.addEventListener('deviceorientation',e=>{if(e.beta==null)return;s.ttx=Math.max(-M,Math.min(M,-(e.beta-45)*.5));s.tty=Math.max(-M,Math.min(M,e.gamma*.6));s.tlx=.5+e.gamma/90;s.tly=.5+(e.beta-45)/90});
+}
+</script>
+</body>
+</html>

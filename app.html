@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Passe Digital · protótipo</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url(fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Geist';src:url(fonts/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#F4F5F9;--ink:#0B1B34;--ink2:#4A5A75;--ink3:#6E7891;--blue:#1456F0;--soft:#A9C0FB;--line:#E4E8F2;--ok:#0E8F76;--warn:#B06F10;
+--head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--body:'Geist','Segoe UI',system-ui,sans-serif;--ease:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,select{font:inherit}
+.app{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transition:transform .45s var(--ease),opacity .35s;will-change:transform}
+.screen.off{transform:translateX(100%);pointer-events:none}
+.screen.back{transform:translateX(-25%);opacity:0;pointer-events:none}
+.top{display:flex;align-items:center;gap:10px;padding:max(18px,env(safe-area-inset-top)) 20px 10px}
+.top h1{font-family:var(--head);font-weight:800;font-size:28px;letter-spacing:-.02em;margin:0;flex:1}
+.top h2{font-family:var(--head);font-weight:800;font-size:19px;letter-spacing:-.01em;margin:0;flex:1}
+.ib{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#fff;box-shadow:0 6px 18px rgba(11,27,52,.08)}
+.ib svg{width:20px;height:20px}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 20px 120px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.note{font-size:11.5px;color:var(--ink3);text-align:center;margin:18px 0 0}
+/* barra de baixo */
+.tabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:rgba(244,245,249,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:30}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink3);min-width:62px;position:relative}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--blue)}
+.tab .badge{position:absolute;top:-2px;right:18px;background:#E5484D;color:#fff;font-size:10px;font-weight:600;border-radius:9px;padding:1px 5px}
+/* carteira */
+.banner{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;margin:2px 0 16px;box-shadow:0 8px 22px rgba(11,27,52,.06);font-size:13.5px;text-align:left;width:100%}
+.banner svg{width:18px;height:18px;color:var(--blue);flex:none}
+.stack{position:relative;transition:height .45s var(--ease)}
+.slot{position:absolute;left:0;right:0;transition:transform .5s var(--ease),opacity .35s}
+.cflag{font-size:11px;color:var(--ink3);margin:22px 0 8px;letter-spacing:.14em;text-transform:uppercase}
+/* cartão */
+.card{position:relative;width:100%;aspect-ratio:1.586;border-radius:16px;perspective:1400px}
+.card .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s var(--ease)}
+.card.flipped .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 14px 30px -14px rgba(11,27,52,.45),0 3px 10px rgba(11,27,52,.12)}
+.face.b{transform:rotateY(180deg)}
+.face svg.art{position:absolute;inset:0;width:100%;height:100%}
+.chip{position:absolute;width:13%;aspect-ratio:1.3;border-radius:5px;background:linear-gradient(135deg,#E9D79A,#B89A4E 55%,#E6D08C);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.chip:after{content:'';position:absolute;inset:22% 18%;border:1px solid rgba(80,60,20,.35);border-radius:3px}
+.tag{position:absolute;font-size:10.5px;font-weight:600;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.9);color:var(--ink)}
+.back{background:#fff;color:var(--ink);padding:5.5% 6%;display:flex;flex-direction:column}
+.back .hd{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#fff;margin:-5.5% -6% 4.5%;padding:3.2% 6%}
+.back .row{display:flex;gap:4.5%;flex:1}
+.ph{width:27%;aspect-ratio:35/45;border-radius:6px;background:#E8ECF5;overflow:hidden;flex:none;display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px;align-content:start}
+.kv dt{color:var(--ink3)}.kv dd{margin:0;font-weight:600}
+.back .ft{font-size:8.5px;color:var(--ink3);margin-top:auto}
+/* detalhe */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:10px;padding:5px 10px;background:#E7F6F1;color:var(--ok)}
+.pill.w{background:#FBF1E2;color:var(--warn)}.pill.r{background:#FDECEC;color:#C2352F}.pill.b{background:#E9EFFE;color:var(--blue)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:500;color:var(--ink2)}
+.act i{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(11,27,52,.07);color:var(--blue)}
+.act i svg{width:23px;height:23px}
+.act.main i{background:var(--blue);color:#fff}
+.box{background:#fff;border-radius:20px;padding:6px 16px;box-shadow:0 10px 26px rgba(11,27,52,.06);margin-top:14px}
+.li{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.li:first-child{border-top:0}
+.li .t{flex:1;min-width:0}.li b{display:block;font-weight:600;font-size:14px}.li span{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px}
+.li .r{font-family:var(--head);font-weight:700;font-size:15px}
+.li .ic{width:36px;height:36px;border-radius:11px;background:#EEF2FD;color:var(--blue);display:grid;place-items:center;flex:none}
+.li .ic svg{width:19px;height:19px}
+.sec{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:22px 4px 6px}
+/* folhas */
+.sheet-bg{position:absolute;inset:0;background:rgba(11,27,52,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 20px max(22px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .45s var(--ease);z-index:41;max-height:86%;overflow-y:auto}
+.sheet.on{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:#D5DBE8;margin:0 auto 14px}
+.sheet h3{font-family:var(--head);font-weight:800;font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+.sheet p.m{color:var(--ink2);font-size:13.5px;margin:0 0 14px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--line);margin-bottom:10px;text-align:left;background:#fff}
+.opt b{display:block;font-weight:600}.opt span{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px}
+.opt .ic{width:42px;height:42px;border-radius:13px;background:#EEF2FD;color:var(--blue);display:grid;place-items:center;flex:none}
+.opt .ic svg{width:21px;height:21px}
+.opt.sel{border-color:var(--blue);background:#F5F8FF}
+.btn{display:block;width:100%;text-align:center;border-radius:14px;padding:15px;font-weight:600;font-size:15px;background:var(--blue);color:#fff;margin-top:8px}
+.btn.g{background:#EEF2FD;color:var(--blue)}
+.btn.dark{background:#0B1B34}
+.btn:disabled{opacity:.4}
+/* passos de compra */
+.steps{display:flex;gap:5px;margin:0 0 16px}
+.steps i{flex:1;height:4px;border-radius:2px;background:#DCE3F2}
+.steps i.on{background:var(--blue)}
+.mini{width:70px;aspect-ratio:1.586;border-radius:7px;overflow:hidden;flex:none;position:relative;box-shadow:0 4px 10px rgba(11,27,52,.15)}
+.mini .card{border-radius:7px}.mini .face{border-radius:7px;box-shadow:none}
+.mini .chip,.mini .ttx{display:none}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;color:var(--ink3);margin:0 0 5px 2px}
+.fld input,.fld select{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);background:#fff;color:var(--ink);outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo{display:flex;gap:16px;align-items:center;margin:6px 0 14px}
+.photo .ph{width:96px;border-radius:12px;box-shadow:0 6px 16px rgba(11,27,52,.1)}
+.ok{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0 4px}
+.ok .c{width:72px;height:72px;border-radius:50%;background:#E7F6F1;color:var(--ok);display:grid;place-items:center;margin-bottom:14px}
+.ok .c svg{width:36px;height:36px}
+/* pagamento */
+.pay{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pay b{font-family:var(--head);font-size:22px;white-space:nowrap;margin-left:12px}
+/* validar */
+.nfc{display:grid;place-items:center;padding:22px 0}
+.nfc .ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;position:relative}
+.nfc .ring:before,.nfc .ring:after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--soft);animation:pulse 1.8s infinite}
+.nfc .ring:after{animation-delay:.9s}
+.nfc .ring svg{width:54px;height:54px;color:var(--blue)}
+.nfc.done .ring:before,.nfc.done .ring:after{display:none}
+.nfc.done .ring{background:#E7F6F1}.nfc.done .ring svg{color:var(--ok)}
+@keyframes pulse{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.15);opacity:0}}
+/* toast */
+.toast{position:absolute;left:50%;top:16px;transform:translate(-50%,-140%);background:#0B1B34;color:#fff;border-radius:14px;padding:11px 16px;font-size:13.5px;z-index:60;transition:transform .45s var(--ease);white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+/* guia */
+.gdot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--blue);z-index:90;box-shadow:0 0 0 6px rgba(20,86,240,.18);transition:left .5s var(--ease),top .5s var(--ease);cursor:pointer}
+.gdot:after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(20,86,240,.6);animation:gp 1.4s infinite}
+@keyframes gp{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.gcap{position:absolute;left:12px;right:12px;top:max(8px,env(safe-area-inset-top));background:#0B1B34;color:#fff;border-radius:16px;padding:12px 14px;font-size:13.5px;z-index:89;display:flex;gap:10px;align-items:center;box-shadow:0 14px 30px rgba(11,27,52,.3)}
+.gcap .n{font-family:var(--head);font-weight:300;font-size:20px;color:var(--soft)}
+.finger{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(20,86,240,.22);border:2.5px solid #1456F0;z-index:95;transition:left .7s var(--ease),top .7s var(--ease),transform .15s;pointer-events:none;box-shadow:0 6px 18px rgba(11,27,52,.25)}
+.finger.tap{transform:scale(.78);background:rgba(20,86,240,.35)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ===== Carteira ===== -->
+<section class="screen" id="s-wallet">
+  <div class="top"><h1>Carteira</h1>
+    <button class="ib" id="b-add" aria-label="Adicionar cartão"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body" id="wallet-body">
+    <button class="banner" id="banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="banner-t"></span></button>
+    <div id="wallet"></div>
+    <p class="note">Protótipo académico · dados fictícios · preços ilustrativos · nada é cobrado nem enviado</p>
+  </div>
+</section>
+
+<!-- ===== Detalhe do cartão ===== -->
+<section class="screen off" id="s-card">
+  <div class="top"><button class="ib" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="cd-title"></h2></div>
+  <div class="body">
+    <div id="cd-card"></div>
+    <p style="text-align:center;font-size:12px;color:var(--ink3);margin:10px 0 0">Toca no cartão para ver o verso</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px" id="cd-pills"></div>
+    <div class="acts">
+      <button class="act main" id="a-load"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i>Carregar</button>
+      <button class="act" id="a-renew"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></i>Renovar</button>
+      <button class="act" id="a-val"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg></i>Validar</button>
+      <button class="act" id="a-react"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></i>Reativar</button>
+    </div>
+    <div class="sec">Títulos no cartão</div><div class="box" id="cd-titles"></div>
+    <div class="sec">Últimas utilizações</div><div class="box" id="cd-hist"></div>
+  </div>
+</section>
+
+<!-- ===== Avisos ===== -->
+<section class="screen off" id="s-alerts">
+  <div class="top"><h1>Avisos</h1></div>
+  <div class="body"><div class="box" id="alerts"></div></div>
+</section>
+
+<!-- ===== Comprar cartão (passos) ===== -->
+<section class="screen off" id="s-buy">
+  <div class="top"><button class="ib" id="buy-back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="buy-title">Comprar um cartão</h2></div>
+  <div class="body"><div class="steps" id="buy-steps"></div><div id="buy-body"></div></div>
+</section>
+
+<section class="screen off" id="s-profile">
+  <div class="top"><h1>Perfil</h1></div>
+  <div class="body" id="profile"></div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-tab="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Carteira</button>
+  <button class="tab" data-tab="add" id="tab-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Adicionar</button>
+  <button class="tab" data-tab="alerts" id="tab-alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Avisos<span class="badge" id="badge">2</span></button>
+  <button class="tab" data-tab="profile" id="tab-profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
+</nav>
+
+<div class="sheet-bg" id="sheet-bg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheet-c"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ================= Ícones ================= */
+const I={
+ card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>',
+ cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
+ nfc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg>',
+ pass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg>',
+ coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M15 9.2a3.4 3.4 0 1 0 0 5.6M7.5 11h6M7.5 13h6"/></svg>',
+ bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-3.5M16 21v-3.5"/><circle cx="8" cy="14.3" r=".8"/><circle cx="16" cy="14.3" r=".8"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ mb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
+};
+const SILH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 45"><rect width="35" height="45" fill="#C9D6FA"/><circle cx="17.5" cy="17" r="7.5" fill="#7F9DF3"/><path d="M3 45c1.5-9 7.5-13 14.5-13S30.5 36 32 45z" fill="#7F9DF3"/></svg>');
+
+/* ================= Sistemas e cartões ================= */
+/* Referências visuais: lojas e páginas oficiais (navegante, andante, CP, Move-C, CRTM, ATM). Recriação aproximada, sem logótipos oficiais. */
+const SYS={
+ navegante:{nome:'navegante®',sub:'Lisboa · Área Metropolitana',pais:'PT',op:'Transportes Metropolitanos de Lisboa',hd:'#2B2B2B',preco:7,
+   perfis:['Normal','Jovem até 23 anos (gratuito)','Sénior 65+','Criança 4–12 anos'],
+   titulos:[{n:'Passe navegante metropolitano',d:'30 dias · toda a área metropolitana',p:40,dias:30},{n:'Passe navegante municipal',d:'30 dias · um concelho',p:30,dias:30},{n:'navegante zapping',d:'Saldo pré-pago para viagens',p:10,zap:true}]},
+ andante:{nome:'Andante',sub:'Porto · Área Metropolitana',pais:'PT',op:'Transportes Intermodais do Porto',hd:'#5F6064',preco:6,
+   perfis:['Normal','Estudante 4_18','Sub23','Sénior 65+'],
+   titulos:[{n:'Passe Andante Metropolitano',d:'30 dias · toda a área metropolitana',p:40,dias:30},{n:'Passe Andante Municipal',d:'30 dias · um concelho',p:30,dias:30},{n:'Viagens Andante (Z2)',d:'Saldo pré-pago para viagens',p:10,zap:true}]},
+ cp:{nome:'Cartão CP',sub:'Portugal · comboio',pais:'PT',op:'CP – Comboios de Portugal',hd:'#5E9A16',preco:6,
+   perfis:['Normal','Estudante','Sénior 65+'],
+   titulos:[{n:'Passe Ferroviário Verde · 30 dias',d:'Todos os comboios regionais e urbanos',p:20,dias:30},{n:'Passe Ferroviário Verde · 60 dias',d:'Todos os comboios regionais e urbanos',p:40,dias:60},{n:'Passe Ferroviário Verde · 90 dias',d:'Todos os comboios regionais e urbanos',p:60,dias:90}]},
+ movec:{nome:'MOVE-C',sub:'Coimbra · Região',pais:'PT',op:'Região de Coimbra',hd:'#1E4FA2',preco:6,
+   perfis:['Normal','Estudante','Sénior 65+'],
+   titulos:[{n:'Passe MOVE-C mensal',d:'30 dias · rede da região',p:30,dias:30},{n:'Passe SMTUC urbano',d:'30 dias · Coimbra',p:25,dias:30}]},
+ madrid:{nome:'Tarjeta Transporte Público',sub:'Madrid · Espanha',pais:'ES',op:'Consorcio Regional de Transportes de Madrid',hd:'#B5172A',preco:4,
+   perfis:['Normal','Joven (até 26 anos)','Mayor (65+)','Infantil'],
+   titulos:[{n:'Abono 30 días · Zona A',d:'Metro, autocarro e Cercanías na zona A',p:54.6,dias:30},{n:'Abono Joven 30 días',d:'Todas as zonas',p:20,dias:30},{n:'Metrobús 10 viajes',d:'Saldo de viagens',p:12.2,zap:true}]},
+ tmob:{nome:'T-mobilitat',sub:'Barcelona · Espanha',pais:'ES',op:'Autoritat del Transport Metropolità',hd:'#13A383',preco:4.5,
+   perfis:['Normal','Jove (até 25 anos)','Sènior 65+'],
+   titulos:[{n:'T-usual · 30 dies',d:'Viagens ilimitadas · 1 zona',p:21.35,dias:30},{n:'T-jove · 90 dies',d:'Viagens ilimitadas · até 25 anos',p:45.5,dias:90},{n:'T-casual · 10 viatges',d:'Saldo de viagens',p:12.15,zap:true}]},
+ portalegre:{nome:'Portalegre',sub:'Portalegre · Transportes Urbanos',pais:'PT',op:'Transportes urbanos de Portalegre',hd:'#3A6B4B',preco:5,brevemente:true,perfis:['Normal'],titulos:[]},
+};
+
+function art(sys){ /* frente de cada cartão em SVG (viewBox 856x540) */
+ const V='viewBox="0 0 856 540" preserveAspectRatio="none"';
+ switch(sys){
+ case 'navegante': return `<svg class="art" ${V}><rect width="856" height="540" fill="#2B2B2B"/><circle cx="640" cy="250" r="330" fill="#FFD200"/>
+  <g fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="700" font-size="58"><text x="56" y="352" letter-spacing="-1">navegante</text></g>
+  <circle cx="294" cy="300" r="13" fill="none" stroke="#FFD200" stroke-width="6"/>
+  <g fill="none" stroke="#fff" stroke-width="5" opacity=".85"><rect x="60" y="440" width="40" height="30" rx="6"/><rect x="122" y="440" width="40" height="30" rx="6"/><rect x="184" y="440" width="40" height="30" rx="6"/></g></svg>`;
+ case 'andante': return `<svg class="art" ${V}><rect width="856" height="540" fill="#6E6F73"/>
+  <g fill="none" stroke-width="5">${[0,1,2,3].map(r=>[0,1,2].map(c=>`<g transform="translate(${70+c*95},${70+r*120})"><circle r="40" stroke="#C8C8CB" opacity=".6"/><circle r="26" stroke="${['#E3533B','#F2A33A','#28A8A0'][(r+c)%3]}"/><circle r="9" fill="${['#E3533B','#F2A33A','#28A8A0'][(r+c+1)%3]}" stroke="none"/></g>`).join('')).join('')}</g>
+  <path d="M300 520 C 330 380, 470 420, 520 300 S 700 160, 820 120" fill="none" stroke="#28A8A0" stroke-width="6"/>
+  <path d="M260 470 C 380 470, 420 340, 560 360 S 760 300, 830 260" fill="none" stroke="#F2C230" stroke-width="6"/>
+  <path d="M420 30 C 450 120, 560 120, 600 200" fill="none" stroke="#E3533B" stroke-width="6"/>
+  <circle cx="520" cy="300" r="11" fill="#fff"/><circle cx="600" cy="200" r="11" fill="#fff"/><circle cx="830" cy="260" r="11" fill="#fff"/>
+  <text x="560" y="290" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="700" font-size="64" letter-spacing="-1">andante</text>
+  <circle cx="540" cy="268" r="10" fill="#E3533B"/></svg>`;
+ case 'cp': return `<svg class="art" ${V}><defs><linearGradient id="cpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9D531"/><stop offset="1" stop-color="#6FAA1B"/></linearGradient></defs>
+  <rect width="856" height="540" fill="url(#cpg)"/>
+  <g fill="#fff" opacity=".22"><rect x="-60" y="120" width="560" height="70" rx="35"/><rect x="-80" y="230" width="420" height="70" rx="35"/><rect x="180" y="330" width="560" height="70" rx="35"/></g>
+  <g fill="#3F7F0F" opacity=".25"><rect x="420" y="60" width="520" height="56" rx="28"/></g>
+  <text x="760" y="96" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="74" text-anchor="end" font-style="italic">cp</text>
+  <text x="56" y="130" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="26" letter-spacing="2">COMBOIOS DE PORTUGAL</text></svg>`;
+ case 'movec': return `<svg class="art" ${V}><rect width="856" height="540" fill="#1E4FA2"/>
+  <circle cx="610" cy="250" r="150" fill="none" stroke="#5C86D1" stroke-width="10"/><circle cx="610" cy="250" r="38" fill="none" stroke="#5C86D1" stroke-width="10"/>
+  <text x="56" y="290" fill="none" stroke="#7FA3E0" stroke-width="5" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="150" letter-spacing="-2">MOVE-C</text>
+  <g fill="none" stroke="#7FA3E0" stroke-width="5"><rect x="62" y="370" width="54" height="40" rx="8"/><rect x="136" y="370" width="54" height="40" rx="8"/><rect x="210" y="370" width="54" height="40" rx="8"/></g>
+  <text x="56" y="80" fill="#C9D8F5" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2">REGIÃO DE COIMBRA</text></svg>`;
+ case 'madrid': return `<svg class="art" ${V}><defs><linearGradient id="mdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D7263B"/><stop offset="1" stop-color="#A3122B"/></linearGradient></defs>
+  <rect width="856" height="540" fill="url(#mdg)"/>
+  <g fill="#8E0F24" opacity=".55"><path d="M300 0 L520 260 L180 540 L120 540 L380 260 L220 0z"/><path d="M520 260 L856 150 L856 420z"/></g>
+  <g fill="#E9465A" opacity=".45"><path d="M520 260 L700 0 L856 0 L856 150z"/><path d="M380 260 L520 260 L600 540 L460 540z"/></g>
+  <text x="56" y="150" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="30">Tu ritmo, tu transporte</text>
+  <g fill="#fff" font-family="Geist,Segoe UI,sans-serif"><text x="56" y="390" font-weight="700" font-size="40">Tarjeta</text><text x="56" y="436" font-size="40">Transporte</text><text x="56" y="482" font-size="40">Público</text></g>
+  <rect x="610" y="34" width="210" height="96" fill="none" stroke="#fff" stroke-width="3"/><g fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="700" font-size="22" text-anchor="middle"><text x="715" y="70">CONSORCIO</text><text x="715" y="96">TRANSPORTES</text><text x="715" y="120" font-size="18">MADRID</text></g>
+  <g fill="#fff">${[[640,420],[690,420],[740,420],[790,420],[665,465],[715,465],[765,465]].map(([x,y])=>`<path transform="translate(${x},${y}) scale(1.4)" d="M0-12 3.5-3.8 12.4-3.8 5.2 1.6 7.9 10.2 0 5 -7.9 10.2 -5.2 1.6 -12.4-3.8 -3.5-3.8z"/>`).join('')}</g></svg>`;
+ case 'tmob': return `<svg class="art" ${V}><defs><linearGradient id="tmg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0F9C8C"/><stop offset=".55" stop-color="#4DBB5E"/><stop offset="1" stop-color="#C3DA34"/></linearGradient></defs>
+  <rect width="856" height="540" fill="url(#tmg)"/>
+  <text x="56" y="300" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="92" letter-spacing="-2">T-mobilitat</text>
+  <text x="56" y="86" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".9">ATM · ÀREA DE BARCELONA</text>
+  <g fill="none" stroke="#fff" stroke-width="5" opacity=".9"><rect x="620" y="430" width="44" height="34" rx="7"/><rect x="684" y="430" width="44" height="34" rx="7"/><rect x="748" y="430" width="44" height="34" rx="7"/></g></svg>`;
+ default: return `<svg class="art" ${V}><rect width="856" height="540" fill="#3A6B4B"/><text x="56" y="300" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="80">Portalegre</text><text x="56" y="360" fill="#D7E8DC" font-family="Geist,Segoe UI,sans-serif" font-size="28">Design a confirmar</text></svg>`;
+ }
+}
+const CHIPPOS={navegante:'left:6.5%;top:15%',andante:'left:6.5%;top:62%;display:none',cp:'left:6.5%;top:36%',movec:'left:72%;top:66%;display:none',madrid:'left:6.5%;top:40%;display:none',tmob:'left:6.5%;top:58%',portalegre:'left:6.5%;top:15%'};
+
+function frontHTML(c){
+ const s=SYS[c.sys]; let extra='';
+ if(c.sys==='cp'){ /* o Cartão CP tem a fotografia e o nome na frente */
+   extra=`<div style="position:absolute;right:7%;top:30%;width:17%;aspect-ratio:35/45;border-radius:5px;overflow:hidden;border:2px solid rgba(255,255,255,.8)"><img src="${c.foto||SILH}" style="width:100%;height:100%;object-fit:cover"></div>
+   <div class="ttx" style="position:absolute;left:6.5%;bottom:9%;color:#fff;font-size:11px;font-weight:600;line-height:1.3">${esc(c.nomeCartao||c.nome)}<br><span style="opacity:.85;font-weight:400">${c.num}</span></div>`;
+ }
+ const st=c.estado==='pedido'?'<span class="tag" style="right:4%;bottom:6%;background:#FBF1E2;color:#B06F10">A caminho · já funciona na app</span>':'';
+ return `<div class="face f">${art(c.sys)}<div class="chip" style="${CHIPPOS[c.sys]||''}"></div>${extra}${st}</div>`;
+}
+function backHTML(c){
+ const s=SYS[c.sys]; const t=c.titulos[0];
+ return `<div class="face b back"><div class="hd" style="background:${s.hd}"><span>${esc(s.nome)}</span><span>${s.pais==='PT'?'Portugal':'España'}</span></div>
+  <div class="row"><div class="ph"><img src="${c.foto||SILH}" alt=""></div>
+  <dl class="kv"><dt>Titular</dt><dd>${esc(c.nome)}</dd><dt>N.º</dt><dd>${c.num}</dd><dt>Perfil</dt><dd>${esc(c.perfil)}</dd><dt>Válido até</dt><dd>${c.valCartao}</dd></dl></div>
+  <div class="ft">${esc(s.op)} · Pessoal e intransmissível</div></div>`;
+}
+function cardHTML(c,cls=''){return `<div class="card ${cls}" data-id="${c.id}"><div class="flip">${frontHTML(c)}${backHTML(c)}</div></div>`}
+function miniHTML(sys){return `<div class="mini"><div class="card"><div class="flip"><div class="face f">${art(sys)}</div></div></div></div>`}
+function esc(t){return String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+const preco=(t,perfil)=>(!t.zap&&/gratuito/.test(perfil||''))?0:t.p;
+const eur=v=>v.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+
+/* ================= Estado (dados fictícios) ================= */
+const hoje=new Date(2026,10,28);
+const fmt=d=>d.toLocaleDateString('pt-PT',{day:'numeric',month:'short',year:'numeric'}).replace('.','');
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+let seq=4;
+const ST={cards:[
+ {id:'c1',sys:'navegante',nome:'Rita Almeida',nomeCartao:'Rita Almeida',num:'0412 7781 2093',perfil:'Normal',valCartao:'nov 2031',foto:null,estado:'ativo',
+  titulos:[{n:'Passe navegante metropolitano',fim:addD(hoje,5),tipo:'passe'}],zap:3.40,hist:[['Metro · Baixa-Chiado','hoje 08:12'],['Carris 728 · Cais do Sodré','ontem 18:40'],['Fertagus · Pragal','ontem 08:05']]},
+ {id:'c2',sys:'andante',nome:'Rita Almeida',num:'2210 0938 4471',perfil:'Normal',valCartao:'mar 2030',foto:null,estado:'ativo',
+  titulos:[],zap:6.20,hist:[['Metro do Porto · Trindade','12 nov 19:02'],['STCP 500 · Ribeira','12 nov 10:15']]},
+ {id:'c3',sys:'cp',nome:'Rita Almeida',nomeCartao:'Rita Almeida',num:'CP 5521 0098',perfil:'Normal',valCartao:'set 2030',foto:null,estado:'ativo',
+  titulos:[{n:'Passe Ferroviário Verde · 30 dias',fim:addD(hoje,19),tipo:'passe'}],zap:0,hist:[['Regional · Lisboa > Évora','20 nov 07:40'],['Intercidades · Évora > Lisboa','20 nov 19:10']]},
+ {id:'c4',sys:'madrid',nome:'Rita Almeida',num:'TTP 0021 4400 1187',perfil:'Joven (até 26 anos)',valCartao:'jun 2031',foto:null,estado:'ativo',
+  titulos:[{n:'Abono Joven 30 días',fim:addD(hoje,-3),tipo:'passe'}],zap:0,hist:[['Metro · Sol','2 out 11:20'],['EMT 27 · Castellana','1 out 17:45']]},
+],perfil:{nome:'Rita Almeida Santos',nif:'234 567 891',email:'rita@exemplo.pt',tel:'912 345 678',doc:'Cartão de Cidadão · verificado'},pag:[],alerts:[{id:'a1',card:'c1',t:'O passe navegante metropolitano termina daqui a 5 dias',s:'Renova já para não ficares sem viajar',acao:'renew'},{id:'a2',card:'c4',t:'O Abono Joven de Madrid terminou',s:'Reativa-o antes da próxima viagem',acao:'renew'}]};
+
+/* ================= Navegação ================= */
+const $=s=>document.querySelector(s);
+let cur='s-wallet', sel=null;
+function go(id,dir=1){
+ const a=$('#'+cur), b=$('#'+id); if(cur===id)return;
+ b.classList.remove('off','back'); a.classList.add(dir>0?'back':'off'); cur=id;
+ $('#tabs').classList.toggle('hidden', id==='s-buy');
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',(id==='s-wallet'&&t.dataset.tab==='wallet')||(id==='s-alerts'&&t.dataset.tab==='alerts')||(id==='s-profile'&&t.dataset.tab==='profile')));
+}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{go('s-wallet',-1);renderWallet()});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{const k=t.dataset.tab;if(k==='add')return openAdd();if(k==='wallet'){go('s-wallet',-1);renderWallet()}if(k==='alerts'){renderAlerts();go('s-alerts',1)}if(k==='profile'){renderProfile();go('s-profile',1)}});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ================= Carteira ================= */
+function cardState(c){
+ const p=c.titulos.find(t=>t.tipo==='passe');
+ if(c.estado==='pedido')return['b','Cartão a caminho · já ativo na app'];
+ if(p){const d=Math.round((p.fim-hoje)/864e5); if(d<0)return['r','Passe terminado'];if(d<=7)return['w',`Passe termina em ${d} dias`];return['',`Passe válido até ${fmt(p.fim)}`]}
+ if(c.zap>0)return['',`Saldo ${eur(c.zap)}`];return['w','Sem títulos carregados'];
+}
+function renderWallet(){
+ const w=$('#wallet'); const pt=ST.cards.filter(c=>SYS[c.sys].pais==='PT'), es=ST.cards.filter(c=>SYS[c.sys].pais==='ES');
+ const grp=(lst,lab)=>lst.length?`<div class="cflag">${lab}</div><div class="stack" style="height:calc(${lst.length-1}*64px + (100vw - 40px) / 1.586)">${lst.map((c,i)=>`<div class="slot" style="transform:translateY(${i*64}px);z-index:${i}">${cardHTML(c)}</div>`).join('')}</div>`:'';
+ w.innerHTML=grp(pt,'Portugal · '+pt.length+' cartões')+grp(es,'Espanha · '+es.length+(es.length>1?' cartões':' cartão'));
+ w.querySelectorAll('.stack').forEach(s=>{const W=s.clientWidth;s.style.height=((s.children.length-1)*64+W/1.586)+'px'});
+ w.querySelectorAll('.card').forEach(el=>el.onclick=()=>openCard(el.dataset.id));
+ const a=ST.alerts[0]; $('#banner').classList.toggle('hidden',!a); if(a){$('#banner-t').textContent=a.t;$('#banner').onclick=()=>openCard(a.card)}
+ $('#badge').textContent=ST.alerts.length; $('#badge').classList.toggle('hidden',!ST.alerts.length);
+}
+window.addEventListener('resize',()=>{if(cur==='s-wallet')renderWallet()});
+
+/* ================= Detalhe ================= */
+function openCard(id){
+ sel=ST.cards.find(c=>c.id===id); const c=sel, s=SYS[c.sys];
+ $('#cd-title').textContent=s.nome+' · '+s.sub.split(' · ')[0];
+ $('#cd-card').innerHTML=cardHTML(c); $('#cd-card .card').onclick=e=>e.currentTarget.classList.toggle('flipped');
+ const [k,t]=cardState(c); $('#cd-pills').innerHTML=`<span class="pill ${k}">${t}</span><span class="pill b">${s.pais==='PT'?'Portugal':'Espanha'} · ${esc(c.perfil)}</span>`;
+ $('#cd-titles').innerHTML=(c.titulos.map(t=>{const d=Math.round((t.fim-hoje)/864e5);return `<div class="li"><span class="ic">${I.pass}</span><span class="t"><b>${esc(t.n)}</b><span>${d<0?'Terminou a '+fmt(t.fim):'Válido até '+fmt(t.fim)}</span></span></div>`}).join('')+
+   `<div class="li"><span class="ic">${I.coin}</span><span class="t"><b>Saldo pré-pago</b><span>Para viagens avulsas</span></span><span class="r">${eur(c.zap)}</span></div>`);
+ $('#cd-hist').innerHTML=c.hist.map(([a,b])=>`<div class="li"><span class="ic">${I.bus}</span><span class="t"><b>${esc(a)}</b><span>${b}</span></span></div>`).join('')||'<div class="li"><span class="t"><span>Ainda sem viagens</span></span></div>';
+ $('#a-react').style.opacity=c.titulos.some(t=>t.fim<hoje)?1:.45;
+ go('s-card',1);
+}
+$('#a-load').onclick=()=>openLoad(false);
+$('#a-renew').onclick=()=>openLoad(true);
+$('#a-react').onclick=()=>{if(sel.titulos.some(t=>t.fim<hoje))openLoad(true);else toast('Este cartão está ativo')};
+$('#a-val').onclick=openValidate;
+
+/* ================= Folhas ================= */
+function sheet(html){$('#sheet-c').innerHTML=html;$('#sheet').classList.add('on');$('#sheet-bg').classList.add('on');$('#sheet').scrollTop=0}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheet-bg').classList.remove('on')}
+$('#sheet-bg').onclick=closeSheet;
+
+function openLoad(renew){
+ const c=sel,s=SYS[c.sys]; let lst=s.titulos;
+ if(renew){const p=c.titulos.find(t=>t.tipo==='passe'); lst=p?s.titulos.filter(t=>t.n===p.n):s.titulos.filter(t=>!t.zap)}
+ sheet(`<h3>${renew?'Renovar':'Carregar'}</h3><p class="m">${esc(s.nome)} · ${esc(c.num)}. Pagas ao preço do operador.</p>
+ ${lst.map((t,i)=>`<button class="opt" data-i="${s.titulos.indexOf(t)}"><span class="ic">${t.zap?I.coin:I.pass}</span><span style="flex:1"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></span><b style="font-family:var(--head)">${eur(preco(t,c.perfil))}</b></button>`).join('')}
+ <p class="note" style="margin-top:6px">Preços ilustrativos</p>`);
+ document.querySelectorAll('#sheet-c .opt').forEach(b=>b.onclick=()=>payTitle(s.titulos[+b.dataset.i]));
+}
+/* ===== Pagamento: o utilizador paga ao operador, ao preço do operador; a app não cobra nada ===== */
+const METODOS={wallet:['Apple Pay · Google Pay','Confirmação com Face ID ou impressão digital',I.mb],mb:['MB WAY','912 345 678 · número de teste',I.mb],card:['Cartão bancário','Visa de teste •••• 4242',I.card],ref:['Referência Multibanco','Pagas num multibanco ou no homebanking',I.coin]};
+let metodo='mb';
+function paySheet(desc,valor,onok,op){
+ op=op||'operador';
+ const draw=()=>{sheet(`<h3>Pagamento</h3><p class="m">Pagas ${esc(op)} ao preço do operador. A app não cobra nada.</p>
+ <div class="pay"><span>${desc}</span><b>${eur(valor)}</b></div>
+ <div class="pay"><span style="color:var(--ink3)">Recebe</span><span style="font-weight:600;font-size:13px;text-align:right;max-width:60%">${esc(op)}</span></div>
+ <div class="pay"><span style="color:var(--ink3)">Taxa da app</span><span style="font-weight:600;color:var(--ok)">0,00 €</span></div>
+ <label class="pay" style="cursor:pointer"><span style="color:var(--ink3)">Fatura com NIF</span><span style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px">${ST.perfil.nif}<input type="checkbox" id="p-nif" checked style="width:18px;height:18px;accent-color:#1456F0"></span></label>
+ <div class="sec" style="margin:16px 2px 8px">Como queres pagar</div>
+ ${Object.entries(METODOS).map(([k,[a,b,ic]])=>`<button class="opt ${metodo===k?'sel':''}" id="m-${k}" data-m="${k}"><span class="ic">${ic}</span><span style="flex:1"><b>${a}</b><span>${b}</span></span></button>`).join('')}
+ <button class="btn" id="p-go">Pagar ${eur(valor)}</button>
+ <p class="note">Pagamento simulado · nada é cobrado · a app não guarda dados bancários</p>`);
+ document.querySelectorAll('#sheet-c [data-m]').forEach(b=>b.onclick=()=>{metodo=b.dataset.m;draw()});
+ $('#p-go').onclick=()=>confirmPay(desc,valor,onok,op,$('#p-nif').checked)};
+ draw();
+}
+function confirmPay(desc,valor,onok,op,nif){
+ const fim=()=>receipt(desc,valor,onok,op,nif);
+ if(metodo==='wallet'){sheet(`<h3>Confirma o pagamento</h3><p class="m">Com Face ID ou impressão digital.</p><div class="nfc"><div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1M15 9.5v1M12 9v4h-1M9.5 15.5c1.5 1 3.5 1 5 0"/></svg></div></div><button class="btn" id="p-ok">Confirmar</button>`)}
+ if(metodo==='mb'){sheet(`<h3>Confirma no MB WAY</h3><p class="m">Enviámos um pedido de ${eur(valor)} para o 912 345 678. Abre a app MB WAY e aceita.</p><div class="nfc"><div class="ring">${I.mb}</div></div><p class="m" style="text-align:center">O pedido expira em 4:00</p><button class="btn" id="p-ok">Já aceitei no MB WAY</button>`)}
+ if(metodo==='card'){sheet(`<h3>Verificação do banco</h3><p class="m">O teu banco pede uma confirmação (3-D Secure), como em qualquer compra online.</p><div class="box" style="box-shadow:none;border:1.5px solid var(--line)"><div class="li"><span class="ic">${I.card}</span><span class="t"><b>Visa de teste •••• 4242</b><span>${desc}</span></span><span class="r">${eur(valor)}</span></div></div><button class="btn" id="p-ok">Aprovar na app do banco</button>`)}
+ if(metodo==='ref'){sheet(`<h3>Referência Multibanco</h3><p class="m">Paga num multibanco ou no homebanking. O título fica ativo quando o pagamento chegar.</p>
+  <div class="box" style="box-shadow:none;border:1.5px solid var(--line)"><div class="li"><span class="t"><span>Entidade</span><b style="font-size:20px;font-family:var(--head)">21 312</b></span></div><div class="li"><span class="t"><span>Referência</span><b style="font-size:20px;font-family:var(--head)">123 456 789</b></span></div><div class="li"><span class="t"><span>Montante</span><b style="font-size:20px;font-family:var(--head)">${eur(valor)}</b></span></div></div>
+  <p class="m" style="margin-top:10px">Válida durante 48 horas. Dados de teste.</p><button class="btn" id="p-ok">Simular o pagamento</button>`)}
+ $('#p-ok').onclick=()=>{$('#p-ok').textContent='A confirmar…';setTimeout(fim,900)};
+}
+function receipt(desc,valor,onok,op,nif){
+ const n='PD-'+String(Date.now()).slice(-8);
+ const reg={n,desc,valor,op,met:METODOS[metodo][0],data:new Date(),nif};ST.pag.unshift(reg);
+ sheet(`<div class="ok"><div class="c">${I.check}</div><h3>Pago</h3><p class="m">${desc}</p></div>
+ <div class="box" style="box-shadow:none;border:1.5px solid var(--line);margin-top:0">
+ <div class="li"><span class="t"><span>Operação</span><b>${n}</b></span></div><div class="li"><span class="t"><span>Pago a</span><b>${esc(op)}</b></span></div>
+ <div class="li"><span class="t"><span>Método</span><b>${METODOS[metodo][0]}</b></span><span class="r">${eur(valor)}</span></div></div>
+ <p class="m" style="text-align:center;margin-top:10px">${nif?'Fatura com o NIF '+ST.perfil.nif+' enviada para '+ST.perfil.email:'Recibo enviado para '+ST.perfil.email}</p>
+ <button class="btn g" id="p-fat">Ver fatura</button><button class="btn" id="p-done">Concluído</button>`);
+ $('#p-fat').onclick=()=>fatura(reg,()=>receiptBack());
+ const receiptBack=()=>{closeSheet();onok()};
+ $('#p-done').onclick=()=>{closeSheet();onok()};
+}
+function fatura(reg,back){
+ const base=reg.valor/1.06, iva=reg.valor-base;
+ sheet(`<h3>Fatura-recibo</h3><p class="m">Emitida por ${esc(reg.op)} · documento de exemplo</p>
+ <div class="box" style="box-shadow:none;border:1.5px solid var(--line);margin-top:0">
+ <div class="li"><span class="t"><span>N.º</span><b>FR ${reg.n.slice(3)}/2026</b></span><span class="t" style="text-align:right"><span>Data</span><b>${fmt(reg.data)}</b></span></div>
+ <div class="li"><span class="t"><span>Cliente</span><b>${esc(ST.perfil.nome)}</b></span><span class="t" style="text-align:right"><span>NIF</span><b>${reg.nif?ST.perfil.nif:'—'}</b></span></div>
+ <div class="li"><span class="t"><b>${reg.desc}</b><span>Base ${eur(base)} · IVA 6 % ${eur(iva)}</span></span><span class="r">${eur(reg.valor)}</span></div>
+ <div class="li"><span class="t"><span>Pago com</span><b>${reg.met}</b></span><span class="t" style="text-align:right"><span>Total</span><b style="font-family:var(--head);font-size:18px">${eur(reg.valor)}</b></span></div></div>
+ <p class="note">Valores ilustrativos</p><button class="btn" id="f-ok">Fechar</button>`);
+ $('#f-ok').onclick=back||closeSheet;
+}
+function payTitle(t){
+ const c=sel;
+ paySheet(esc(t.n),preco(t,c.perfil),()=>{
+  if(t.zap)c.zap+=t.p; else{const old=c.titulos.find(x=>x.n===t.n);const ini=old&&old.fim>hoje?old.fim:hoje;const nt={n:t.n,fim:addD(ini,t.dias),tipo:'passe'};c.titulos=c.titulos.filter(x=>x.n!==t.n);c.titulos.unshift(nt)}
+  ST.alerts=ST.alerts.filter(a=>a.card!==c.id); openCard(c.id); toast('Título carregado no cartão');
+ },SYS[c.sys].op);
+}
+function openValidate(){
+ sheet(`<h3>Validar com o telemóvel</h3><p class="m">Aproxima o telemóvel do validador.</p><div class="nfc" id="nfc"><div class="ring">${I.nfc}</div></div><p class="m" id="nfc-t" style="text-align:center">À espera do validador…</p><button class="btn g" id="nfc-x">Fechar</button>`);
+ $('#nfc-x').onclick=closeSheet;
+ setTimeout(()=>{const n=$('#nfc');if(!n)return;n.classList.add('done');n.querySelector('.ring').innerHTML=I.check;$('#nfc-t').textContent='Validado · boa viagem';
+   sel.hist.unshift([SYS[sel.sys].pais==='ES'?'Metro · validação':'Metro · validação','agora'])},1800);
+}
+
+/* ================= Avisos ================= */
+function renderAlerts(){
+ $('#alerts').innerHTML=ST.alerts.map(a=>`<button class="li" data-a="${a.id}"><span class="ic">${I.bell}</span><span class="t"><b>${esc(a.t)}</b><span>${esc(a.s)}</span></span></button>`).join('')||'<div class="li"><span class="t"><b>Sem avisos</b><span>Está tudo em dia</span></span></div>';
+ document.querySelectorAll('#alerts [data-a]').forEach(b=>b.onclick=()=>{const a=ST.alerts.find(x=>x.id===b.dataset.a);openCard(a.card);setTimeout(()=>openLoad(true),450)});
+}
+
+
+/* ================= Perfil ================= */
+function renderProfile(){
+ const P=ST.perfil;
+ const li=(id,ic,a,b,r='')=>`<button class="li" id="${id}"><span class="ic">${ic}</span><span class="t"><b>${a}</b><span>${b}</span></span>${r}</button>`;
+ $('#profile').innerHTML=`<div style="display:flex;gap:14px;align-items:center;margin:4px 0 6px"><div class="ph" style="width:64px;border-radius:14px"><img src="${SAMPLEPHOTO}"></div><div><b style="font-family:var(--head);font-size:20px">${esc(P.nome)}</b><div style="color:var(--ink3);font-size:13px">${esc(P.email)} · ${esc(P.tel)}</div></div></div>
+ <div class="sec">Conta</div><div class="box">
+ ${li('pf-dados',I.user,'Dados pessoais','Nome, data de nascimento, NIF '+P.nif)}
+ ${li('pf-doc',I.card,'Documento de identificação',P.doc,'<span class="pill">Verificado</span>')}
+ ${li('pf-foto',I.cam,'Fotografia dos cartões','A mesma em todos os cartões; podes trocar')}</div>
+ <div class="sec">Pagamentos</div><div class="box">
+ ${li('pf-met',I.card,'Métodos de pagamento','MB WAY, Apple Pay, Visa de teste •••• 4242')}
+ ${li('pf-pag',I.coin,'Pagamentos e faturas',ST.pag.length?ST.pag.length+' pagamento'+(ST.pag.length>1?'s':''):'Ainda sem pagamentos nesta sessão')}
+ ${li('pf-din',I.globe,'Como funciona o dinheiro','Pagas ao operador; a app não te cobra')}</div>
+ <div class="sec">Privacidade e apoio</div><div class="box">
+ ${li('pf-rgpd',I.check,'Privacidade e dados','O que guardamos, exportar ou apagar a conta')}
+ ${li('pf-apoio',I.bell,'Apoio','Perguntas frequentes e contacto')}</div>
+ <p class="note">Protótipo académico · Administração de Publicidade e Marketing · 2026/2027</p>`;
+ $('#pf-pag').onclick=()=>{sheet(`<h3>Pagamentos e faturas</h3><p class="m">Cada pagamento tem fatura do operador.</p>`+(ST.pag.map((p,i)=>`<button class="opt" data-i="${i}"><span class="ic">${I.coin}</span><span style="flex:1"><b>${p.desc}</b><span>${fmt(p.data)} · ${p.met}</span></span><b style="font-family:var(--head)">${eur(p.valor)}</b></button>`).join('')||'<p class="m">Faz um carregamento e a fatura aparece aqui.</p>')+'<button class="btn g" id="x-ok">Fechar</button>');
+  document.querySelectorAll('#sheet-c [data-i]').forEach(b=>b.onclick=()=>fatura(ST.pag[+b.dataset.i],()=>$('#pf-pag').click()));$('#x-ok').onclick=closeSheet};
+ $('#pf-met').onclick=()=>{sheet(`<h3>Métodos de pagamento</h3><p class="m">A app não guarda os dados do cartão: ficam com o prestador de pagamentos autorizado pelo Banco de Portugal.</p>
+  ${Object.entries(METODOS).map(([k,[a,b,ic]])=>`<button class="opt ${metodo===k?'sel':''}" data-m="${k}"><span class="ic">${ic}</span><span style="flex:1"><b>${a}</b><span>${b}</span></span>${metodo===k?'<span class="pill b">Principal</span>':''}</button>`).join('')}
+  <button class="btn g" id="x-ok">Fechar</button>`);document.querySelectorAll('#sheet-c [data-m]').forEach(b=>b.onclick=()=>{metodo=b.dataset.m;$('#pf-met').click()});$('#x-ok').onclick=closeSheet};
+ $('#pf-din').onclick=()=>{sheet(`<h3>Como funciona o dinheiro</h3><p class="m">Três lados, um só a pagar à app.</p><div class="box" style="box-shadow:none;border:1.5px solid var(--line);margin-top:0">
+  <div class="li"><span class="ic">${I.user}</span><span class="t"><b>Tu</b><span>Pagas o título ao preço do operador. A app é grátis.</span></span></div>
+  <div class="li"><span class="ic">${I.bus}</span><span class="t"><b>O operador</b><span>Recebe o teu pagamento, emite a fatura e decide os preços.</span></span></div>
+  <div class="li"><span class="ic">${I.card}</span><span class="t"><b>Passe Digital</b><span>Recebe do operador pelo canal de venda: adesão, subscrição, percentagem ou royalties.</span></span></div></div>
+  <button class="btn g" id="x-ok">Percebi</button>`);$('#x-ok').onclick=closeSheet};
+ $('#pf-rgpd').onclick=()=>{sheet(`<h3>Privacidade e dados</h3><p class="m">Seguimos o RGPD. Guardamos só o necessário para os cartões funcionarem.</p><div class="box" style="box-shadow:none;border:1.5px solid var(--line);margin-top:0">
+  <div class="li"><span class="ic">${I.check}</span><span class="t"><b>O que guardamos</b><span>Nome, contactos, fotografia e os cartões que juntaste</span></span></div>
+  <div class="li"><span class="ic">${I.card}</span><span class="t"><b>O que não guardamos</b><span>Dados do cartão bancário</span></span></div>
+  <div class="li"><span class="ic">${I.bus}</span><span class="t"><b>Com quem partilhamos</b><span>Só com o operador do cartão, para emitir e carregar</span></span></div></div>
+  <button class="btn g" id="x-exp">Exportar os meus dados</button><button class="btn g" id="x-del" style="color:#C2352F">Apagar a conta</button><button class="btn" id="x-ok">Fechar</button>`);
+  $('#x-ok').onclick=closeSheet;$('#x-exp').onclick=()=>toast('No produto real, recebes um ficheiro com os teus dados');$('#x-del').onclick=()=>toast('No produto real, a conta e os dados são apagados')};
+ ['#pf-dados','#pf-doc','#pf-foto','#pf-apoio'].forEach(k=>$(k).onclick=()=>toast('Disponível no produto final'));
+}
+
+/* ================= Adicionar ================= */
+function openAdd(){
+ sheet(`<h3>Adicionar um cartão</h3><p class="m">Compra um cartão novo de qualquer operador, ou junta um que já tens.</p>
+ <button class="opt" id="o-buy"><span class="ic">${I.cart}</span><span><b>Comprar um cartão novo</b><span>Escolhe a cidade, o perfil e recebe-o já na app</span></span></button>
+ <button class="opt" id="o-nfc"><span class="ic">${I.nfc}</span><span><b>Já tenho um cartão</b><span>Encosta o cartão ao telemóvel</span></span></button>`);
+ $('#o-buy').onclick=()=>{closeSheet();startBuy()};
+ $('#o-nfc').onclick=nfcAdd;
+}
+$('#b-add').onclick=openAdd;
+function nfcAdd(){
+ sheet(`<h3>Encosta o cartão</h3><p class="m">Encosta o cartão físico à parte de trás do telemóvel.</p><div class="nfc" id="nfc"><div class="ring">${I.nfc}</div></div><p class="m" id="nfc-t" style="text-align:center">À procura do cartão…</p>`);
+ setTimeout(()=>{ if(!$('#nfc'))return;
+  const c={id:'c'+(++seq),sys:'movec',nome:'Rita Almeida',num:'MC 7731 0042',perfil:'Normal',valCartao:'jan 2031',foto:null,estado:'ativo',titulos:[{n:'Passe MOVE-C mensal',fim:addD(hoje,12),tipo:'passe'}],zap:2.10,hist:[['SMTUC 7 · Celas','25 nov 08:30']]};
+  sheet(`<h3>Cartão encontrado</h3><p class="m">Lemos o cartão e os títulos que tem.</p><div style="max-width:300px;margin:0 auto 8px">${cardHTML(c)}</div>
+  <div class="box" style="box-shadow:none;border:1.5px solid var(--line)"><div class="li"><span class="ic">${I.pass}</span><span class="t"><b>Passe MOVE-C mensal</b><span>Válido até ${fmt(addD(hoje,12))}</span></span></div></div>
+  <button class="btn" id="n-add">Adicionar à carteira</button>`);
+  $('#n-add').onclick=()=>{ST.cards.push(c);closeSheet();go('s-wallet',-1);renderWallet();toast('Cartão MOVE-C adicionado')};
+ },1700);
+}
+
+/* ================= Comprar cartão novo ================= */
+let B={};
+const BUYSTEPS=['País','Cartão','Perfil','Dados','Fotografia','Título','Pagar'];
+function startBuy(){B={step:0,pais:null,sys:null,perfil:null,dados:{},foto:null,titulo:null};go('s-buy',1);renderBuy()}
+$('#buy-back').onclick=()=>{if(B.step>0){B.step--;renderBuy()}else{go('s-wallet',-1);renderWallet()}};
+function renderBuy(){
+ $('#buy-steps').innerHTML=BUYSTEPS.map((_,i)=>`<i class="${i<=B.step?'on':''}"></i>`).join('');
+ $('#buy-title').textContent=BUYSTEPS[B.step];
+ const b=$('#buy-body'); const s=B.sys&&SYS[B.sys];
+ if(B.step===0){b.innerHTML=`<p class="m" style="color:var(--ink2)">Onde vais usar o cartão?</p>
+  <button class="opt" data-p="PT"><span class="ic" style="font-size:20px">🇵🇹</span><span><b>Portugal</b><span>Lisboa, Porto, Coimbra, Portalegre e comboios CP</span></span></button>
+  <button class="opt" data-p="ES"><span class="ic" style="font-size:20px">🇪🇸</span><span><b>Espanha</b><span>Madrid e Barcelona</span></span></button>`;
+  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{B.pais=x.dataset.p;B.step=1;renderBuy()})}
+ if(B.step===1){const l=Object.entries(SYS).filter(([k,v])=>v.pais===B.pais);
+  b.innerHTML=`<p class="m" style="color:var(--ink2)">Escolhe o cartão da cidade ou da rede.</p>`+l.map(([k,v])=>`<button class="opt" data-s="${k}" ${v.brevemente?'style="opacity:.55"':''}>${miniHTML(k)}<span style="flex:1"><b>${esc(v.nome)}</b><span>${esc(v.sub)}${v.brevemente?' · em breve':''}</span></span><b style="font-family:var(--head);font-size:14px">${eur(v.preco)}</b></button>`).join('')+`<p class="note">Preço de emissão do cartão · ilustrativo</p>`;
+  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{if(SYS[x.dataset.s].brevemente)return toast('Em breve');B.sys=x.dataset.s;B.step=2;renderBuy()})}
+ if(B.step===2){b.innerHTML=`<div style="max-width:320px;margin:0 auto 14px">${cardHTML({id:'p',sys:B.sys,nome:'',num:'',perfil:'',valCartao:'',titulos:[],foto:null})}</div><p class="m" style="color:var(--ink2)">Que tipo de cartão queres? Cada perfil segue as regras do operador.</p>`+
+  s.perfis.map(p=>`<button class="opt" data-f="${esc(p)}"><span class="ic">${I.user}</span><span style="flex:1"><b>${esc(p)}</b><span>${/Jovem|Joven|Jove|Sub23|Estud|4_18/.test(p)?'Pede comprovativo de idade ou de estudante':/65/.test(p)?'Pede comprovativo de idade':/Criança|Infantil/.test(p)?'Pede os dados do representante legal':'Tarifa geral'}</span></span></button>`).join('');
+  b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{B.perfil=x.dataset.f;B.step=3;renderBuy()})}
+ if(B.step===3){const d=B.dados, pt=B.pais==='PT';
+  b.innerHTML=`<p class="m" style="color:var(--ink2)">Os mesmos dados que o operador pede no balcão.</p>
+  <div class="fld"><label>Nome completo</label><input id="f-nome" value="${esc(d.nome||'')}" placeholder="Nome e apelidos"></div>
+  <div class="fld"><label>Nome no cartão</label><input id="f-nc" value="${esc(d.nc||'')}" placeholder="Como aparece no cartão"></div>
+  <div class="two"><div class="fld"><label>Data de nascimento</label><input id="f-dn" value="${esc(d.dn||'')}" placeholder="dd/mm/aaaa"></div><div class="fld"><label>${pt?'NIF':'NIE / DNI'}</label><input id="f-nif" value="${esc(d.nif||'')}" placeholder="${pt?'123 456 789':'X1234567L'}"></div></div>
+  <div class="two"><div class="fld"><label>Documento</label><select id="f-doc"><option>${pt?'Cartão de Cidadão':'DNI'}</option><option>Passaporte</option><option>${pt?'Título de residência':'NIE'}</option></select></div><div class="fld"><label>N.º do documento</label><input id="f-nd" value="${esc(d.nd||'')}"></div></div>
+  <div class="fld"><label>Email</label><input id="f-em" value="${esc(d.em||'')}" placeholder="nome@exemplo.pt"></div>
+  <button class="btn g" id="f-demo">Preencher com dados de exemplo</button><button class="btn" id="f-next">Seguinte</button>`;
+  $('#f-demo').onclick=()=>{Object.assign(B.dados,{nome:'Rita Almeida Santos',nc:'Rita Almeida',dn:'14/03/2004',nif:pt?'234 567 891':'X7654321L',nd:pt?'14523698 0ZX1':'P1234567',em:'rita@exemplo.pt'});renderBuy()};
+  $('#f-next').onclick=()=>{['nome','nc','dn','nif','nd','em'].forEach((k,i)=>B.dados[k]=$(['#f-nome','#f-nc','#f-dn','#f-nif','#f-nd','#f-em'][i]).value);if(!B.dados.nome)return toast('Preenche o nome, ou usa os dados de exemplo');B.step=4;renderBuy()}}
+ if(B.step===4){
+  b.innerHTML=`<p class="m" style="color:var(--ink2)">A fotografia aparece no cartão, como no cartão físico. Tipo passe, fundo claro, 35 × 45 mm.</p>
+  <div class="photo"><div class="ph"><img src="${B.foto||SILH}" id="f-prev"></div><div style="font-size:13px;color:var(--ink2)">Rosto de frente, sem óculos escuros nem chapéu.</div></div>
+  <label class="btn g" style="cursor:pointer">Tirar ou escolher fotografia<input type="file" accept="image/*" capture="user" id="f-file" style="display:none"></label>
+  <button class="btn g" id="f-sample">Usar fotografia de exemplo</button><button class="btn" id="f-next">Seguinte</button>
+  <p class="note">A fotografia fica só neste telemóvel: nada é enviado.</p>`;
+  $('#f-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{B.foto=r.result;$('#f-prev').src=B.foto};r.readAsDataURL(f)};
+  $('#f-sample').onclick=()=>{B.foto=SAMPLEPHOTO;$('#f-prev').src=B.foto};
+  $('#f-next').onclick=()=>{if(!B.foto)B.foto=SAMPLEPHOTO;B.step=5;renderBuy()}}
+ if(B.step===5){const prev={id:'p',sys:B.sys,nome:B.dados.nome,nomeCartao:B.dados.nc,num:'—',perfil:B.perfil,valCartao:'—',titulos:[],foto:B.foto};
+  b.innerHTML=`<div style="max-width:320px;margin:0 auto 6px" id="b-prev">${cardHTML(prev,'flipped')}</div><p style="text-align:center;font-size:12px;color:var(--ink3);margin:0 0 10px">Assim fica o teu cartão</p>
+  <p class="m" style="color:var(--ink2)">Queres carregar já um título?</p>`+
+  s.titulos.map((t,i)=>`<button class="opt ${B.titulo===i?'sel':''}" data-t="${i}"><span class="ic">${t.zap?I.coin:I.pass}</span><span style="flex:1"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></span><b style="font-family:var(--head)">${eur(preco(t,B.perfil))}</b></button>`).join('')+
+  `<button class="opt ${B.titulo===-1?'sel':''}" data-t="-1"><span class="ic">${I.card}</span><span style="flex:1"><b>Só o cartão</b><span>Carregas depois</span></span></button><button class="btn" id="f-next">Seguinte</button>`;
+  $('#b-prev .card').onclick=e=>e.currentTarget.classList.toggle('flipped');
+  b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{B.titulo=+x.dataset.t;renderBuy()});
+  $('#f-next').onclick=()=>{if(B.titulo==null)B.titulo=-1;B.step=6;renderBuy()}}
+ if(B.step===6){const t=B.titulo>=0?s.titulos[B.titulo]:null; const tp=t?preco(t,B.perfil):0; const tot=s.preco+tp;
+  b.innerHTML=`<div class="box" style="margin-top:0"><div class="li"><span class="ic">${I.card}</span><span class="t"><b>${esc(s.nome)} · ${esc(B.perfil)}</b><span>Emissão do cartão · digital já, físico em casa em 7 dias úteis</span></span><span class="r">${eur(s.preco)}</span></div>
+  ${t?`<div class="li"><span class="ic">${t.zap?I.coin:I.pass}</span><span class="t"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></span><span class="r">${eur(tp)}</span></div>`:''}
+  <div class="li"><span class="ic">${I.check}</span><span class="t"><b>Taxa da app</b><span>Quem viaja não paga a app</span></span><span class="r" style="color:var(--ok)">0,00 €</span></div></div>
+  <div class="pay" style="border:0;margin-top:8px"><span>Total</span><b>${eur(tot)}</b></div>
+  <button class="btn" id="f-pay">Pagar</button><p class="note">Pagamento simulado · preços ilustrativos</p>`;
+  $('#f-pay').onclick=()=>paySheet(esc(s.nome)+(t?' + '+esc(t.n):''),tot,finishBuy,s.op)}
+}
+function finishBuy(){
+ const s=SYS[B.sys], t=B.titulo>=0?s.titulos[B.titulo]:null;
+ const num=(B.pais==='PT'?'':'ES ')+String(Math.floor(1e11+Math.random()*9e11)).replace(/(\d{4})(?=\d)/g,'$1 ');
+ const c={id:'c'+(++seq),sys:B.sys,nome:B.dados.nome,nomeCartao:B.dados.nc||B.dados.nome,num,perfil:B.perfil,valCartao:'nov 2031',foto:B.foto,estado:'pedido',
+  titulos:t&&!t.zap?[{n:t.n,fim:addD(hoje,t.dias),tipo:'passe'}]:[],zap:t&&t.zap?t.p:0,hist:[]};
+ ST.cards.push(c); go('s-wallet',-1); renderWallet(); toast('Cartão '+s.nome+' adicionado');
+ setTimeout(()=>{const el=document.querySelector(`#wallet .card[data-id="${c.id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},450);
+}
+
+/* fotografia de exemplo: ilustração, não é uma pessoa real */
+const SAMPLEPHOTO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 45"><rect width="35" height="45" fill="#EEF2FD"/><path d="M8 20c0-8 4-12 9.5-12S27 12 27 20c0 3-1 6-2 8H10c-1-2-2-5-2-8z" fill="#3B2A22"/><ellipse cx="17.5" cy="20.5" rx="6.6" ry="7.8" fill="#E2B595"/><path d="M10.5 17c2-5 12-6 14 0-3-2-10-2.5-14 0z" fill="#3B2A22"/><path d="M4 45c1-8 6.5-12 13.5-12S30 37 31 45z" fill="#1456F0"/><rect x="15" y="27" width="5" height="6" fill="#E2B595"/></svg>');
+
+/* ================= Guias (ponto azul e vídeos) ================= */
+const G={
+ comprar:{t:'Comprar um cartão novo',steps:[
+  ['#b-add','Toca em + para adicionar um cartão'],['#o-buy','Escolhe «Comprar um cartão novo»'],['[data-p="PT"]','Escolhe o país'],['[data-s="navegante"]','Escolhe o cartão da cidade'],
+  ['[data-f^="Jovem"]','Escolhe o perfil: estudante, adulto, sénior…'],['#f-demo','Preenche os teus dados'],['#f-next','Segue para a fotografia'],['#f-sample','Junta a fotografia, como no cartão físico'],['#f-next','Vê como fica o teu cartão'],
+  ['[data-t="0"]','Carrega já um passe, se quiseres'],['#f-next','Revê o pedido'],['#f-pay','Segue para o pagamento'],['#m-mb','Escolhe MB WAY, Apple Pay, cartão ou referência'],['#p-go','Pagas ao operador; a app não cobra'],['#p-ok','Confirma no MB WAY'],['#p-done','Pronto: fatura enviada e cartão na carteira']]},
+ espanha:{t:'Um cartão de Espanha',steps:[
+  ['#b-add','Toca em + para adicionar'],['#o-buy','Escolhe «Comprar um cartão novo»'],['[data-p="ES"]','Agora, Espanha'],['[data-s="tmob"]','T-mobilitat, de Barcelona'],['[data-f="Normal"]','Escolhe o perfil'],
+  ['#f-demo','Os teus dados'],['#f-next','Seguinte'],['#f-sample','A tua fotografia'],['#f-next','Seguinte'],['[data-t="0"]','Escolhe a T-usual'],['#f-next','Revê o pedido'],['#f-pay','Segue para o pagamento'],['#m-wallet','Com a carteira do telemóvel'],['#p-go','Pagar'],['#p-ok','Confirma com o rosto'],['#p-done','Portugal e Espanha, na mesma carteira']]},
+ carregar:{t:'Carregar um passe',steps:[
+  ['#wallet .card[data-id="c2"]','Toca no cartão Andante'],['#cd-card .card','Toca no cartão para ver o verso'],['#a-load','Toca em «Carregar»'],['#sheet-c .opt','Escolhe o passe'],['#m-mb','Paga com MB WAY'],['#p-go','Pagar'],['#p-ok','Confirma no MB WAY'],['#p-done','O passe fica logo no cartão']]},
+ validar:{t:'Validar com o telemóvel',steps:[
+  ['#wallet .card[data-id="c1"]','Abre o cartão navegante'],['#a-val','Toca em «Validar»'],['#nfc','Aproxima o telemóvel do validador'],['#nfc-x','Validado. Boa viagem']]},
+ juntar:{t:'Juntar um cartão que já tenho',steps:[
+  ['#b-add','Toca em +'],['#o-nfc','Escolhe «Já tenho um cartão»'],['#nfc','Encosta o cartão ao telemóvel'],['#n-add','Adiciona-o à carteira']]},
+ pagar:{t:'Pagamentos e faturas',steps:[
+  ['#wallet .card[data-id="c2"]','Abre o cartão Andante'],['#a-load','Toca em «Carregar»'],['#sheet-c .opt','Escolhe o passe'],['#m-ref','Escolhe a referência Multibanco'],['#p-go','Gera a referência'],['#p-ok','Paga no multibanco'],['#p-fat','Vê a fatura com o teu NIF'],['#f-ok','Fecha a fatura'],['#tab-profile','No perfil'],['#pf-pag','Estão todos os pagamentos e faturas'],['#x-ok','Fecha'],['#pf-din','E como funciona o dinheiro'],['#x-ok','Pagas ao operador; a app não te cobra']]},
+ renovar:{t:'Renovar a partir de um aviso',steps:[
+  ['#tab-alerts','Abre os avisos'],['#alerts [data-a="a2"]','O passe de Madrid terminou'],['#sheet-c .opt','Escolhe o passe a renovar'],['#m-card','Paga com o cartão bancário'],['#p-go','Pagar'],['#p-ok','O banco confirma (3-D Secure)'],['#p-done','Renovado: voltas a viajar']]},
+};
+const Q=new URLSearchParams(location.search); const GUIDE=G[Q.get('guia')]; const MODE=Q.get('modo')||'';
+function waitFor(sel,ms=4000){return new Promise(r=>{const t0=Date.now();(function f(){const e=document.querySelector(sel);if(e&&e.getBoundingClientRect().width>0)return r(e);if(Date.now()-t0>ms)return r(null);setTimeout(f,80)})()})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runGuide(){
+ const app=$('#app'); const n=GUIDE.steps.length;
+ const dot=document.createElement('div');dot.className='gdot';app.appendChild(dot);
+ const cap=document.createElement('div');cap.className='gcap';app.appendChild(cap);
+ let finger=null; if(MODE==='video'){finger=document.createElement('div');finger.className='finger';finger.style.left='75%';finger.style.top='80%';app.appendChild(finger);dot.style.display='none'}
+ const inIframe=window.parent!==window;
+ for(let i=0;i<n;i++){
+  const [sel,txt]=GUIDE.steps[i];
+  await sleep(i===0?600:550);
+  const el=await waitFor(sel); if(!el){console.warn('passo',sel);continue}
+  el.scrollIntoView({block:'nearest',behavior:'smooth'}); await sleep(380);
+  const r=el.getBoundingClientRect(), a=app.getBoundingClientRect();
+  const x=r.left-a.left+r.width/2, y=r.top-a.top+r.height/2;
+  cap.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span><span>${txt}</span>`;
+  if(y<150){cap.style.top='auto';cap.style.bottom='96px'}else{cap.style.bottom='auto';cap.style.top=''}
+  if(inIframe&&MODE!=='video')cap.style.display='none';
+  if(inIframe)parent.postMessage({tipo:'passo',i:i+1,n,txt},'*');
+  if(MODE==='video'){
+   finger.style.left=x+'px';finger.style.top=y+'px'; await sleep(1500);
+   finger.classList.add('tap'); await sleep(160); finger.classList.remove('tap'); el.click(); await sleep(250);
+  } else {
+   dot.style.left=x+'px';dot.style.top=y+'px';dot.style.display='block';
+   await new Promise(res=>{const go=()=>{dot.onclick=null;window.removeEventListener('message',m);res()};const m=e=>{if(e.data&&e.data.tipo==='seguinte')go()};dot.onclick=go;window.addEventListener('message',m)});
+   dot.style.display='none'; el.click();
+  }
+ }
+ await sleep(1200); cap.innerHTML='<span class="n">✓</span><span>Fim do guia · agora experimenta à vontade</span>';
+ if(inIframe)parent.postMessage({tipo:'fim'},'*'); dot.remove(); if(finger)finger.remove();
+ window.__fim=true;
+}
+renderWallet();
+if(GUIDE)setTimeout(runGuide,300);
+</script>
+</body>
+</html>
