@@ -258,9 +258,19 @@ const PAISES={
  DE:{n:'Alemanha',loc:'Deutschland',moeda:'EUR',iva:7,f:H3('#1a1a1a','#DD0000','#FFCE00')},
  IT:{n:'Itália',loc:'Italia',moeda:'EUR',iva:10,f:V3('#009246','#fff','#CE2B37')},
  PL:{n:'Polónia',loc:'Polska',moeda:'PLN',iva:8,f:FLAG('<rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#DC143C"/>')},
+ IE:{n:'Irlanda',loc:'Éire · Ireland',moeda:'EUR',iva:0,f:V3('#169B62','#fff','#FF883E')},
+ AT:{n:'Áustria',loc:'Österreich',moeda:'EUR',iva:10,f:H3('#ED2939','#fff','#ED2939')},
+ CH:{n:'Suíça',loc:'Schweiz · Suisse',moeda:'CHF',iva:8.1,f:FLAG('<rect width="18" height="12" fill="#DA291C"/><path d="M7.6 2.6h2.8v2h2v2.8h-2v2h-2.8v-2h-2V4.6h2z" fill="#fff"/>')},
+ LU:{n:'Luxemburgo',loc:'Lëtzebuerg',moeda:'EUR',iva:3,f:H3('#ED2939','#fff','#00A1DE')},
+ DK:{n:'Dinamarca',loc:'Danmark',moeda:'DKK',iva:0,f:FLAG('<rect width="18" height="12" fill="#C8102E"/><path d="M0 6h18M6.5 0v12" stroke="#fff" stroke-width="2"/>')},
+ SE:{n:'Suécia',loc:'Sverige',moeda:'SEK',iva:6,f:FLAG('<rect width="18" height="12" fill="#006AA7"/><path d="M0 6h18M6.5 0v12" stroke="#FECC00" stroke-width="2"/>')},
+ NO:{n:'Noruega',loc:'Norge',moeda:'NOK',iva:12,f:FLAG('<rect width="18" height="12" fill="#BA0C2F"/><path d="M0 6h18M6.5 0v12" stroke="#fff" stroke-width="3"/><path d="M0 6h18M6.5 0v12" stroke="#00205B" stroke-width="1.5"/>')},
+ FI:{n:'Finlândia',loc:'Suomi',moeda:'EUR',iva:13.5,f:FLAG('<rect width="18" height="12" fill="#fff"/><path d="M0 6h18M6.5 0v12" stroke="#002F6C" stroke-width="2.6"/>')},
+ CZ:{n:'Chéquia',loc:'Česko',moeda:'CZK',iva:12,f:FLAG('<rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#D7141A"/><path d="M0 0l8 6-8 6z" fill="#11457E"/>')},
+ GR:{n:'Grécia',loc:'Ελλάδα',moeda:'EUR',iva:null,f:FLAG('<rect width="18" height="12" fill="#0D5EAF"/>'+[1,3,5,7].map(i=>`<rect y="${i*12/9}" width="18" height="${12/9}" fill="#fff"/>`).join('')+'<rect width="6.7" height="6.7" fill="#0D5EAF"/><path d="M3.35 0v6.7M0 3.35h6.7" stroke="#fff" stroke-width="1.33"/>')},
  ES:{n:'Espanha',loc:'España',moeda:'EUR',iva:10,f:FLAG('<rect width="18" height="12" fill="#AA151B"/><rect y="3" width="18" height="6" fill="#F1BF00"/>')},
 };
-const ORDEM=['PT','ES','FR','UK','NL','BE','DE','IT','PL'];
+const ORDEM=['PT','ES','FR','UK','IE','NL','BE','LU','DE','AT','CH','IT','DK','SE','NO','FI','PL','CZ','GR'];
 const SYS={
  navegante:{nome:'navegante®',sub:'Lisboa · Área Metropolitana',pais:'PT',op:'Transportes Metropolitanos de Lisboa',hd:'#2B2B2B',preco:7,
    perfis:['Normal','Jovem até 23 anos (gratuito)','Sénior 65+','Criança 4–12 anos'],
@@ -310,11 +320,96 @@ const SYS={
  wkm:{nome:'Warszawska Karta Miejska',sub:'Varsóvia · Polónia',pais:'PL',op:'Zarząd Transportu Miejskiego w Warszawie',hd:'#C8102E',preco:0,
    perfis:['Normal','Ulgowy (reduzido)','70+ (gratuito)'],
    titulos:[{n:'Bilet 30-dniowy · zona 1',d:'30 dias · metro, elétrico e autocarro',p:110,dias:30},{n:'Bilet 30-dniowy ulgowy · zona 1',d:'30 dias · bilhete reduzido',p:55,dias:30}]},
- portalegre:{nome:'Portalegre',sub:'Portalegre · Transportes Urbanos',pais:'PT',op:'Transportes urbanos de Portalegre',hd:'#3A6B4B',preco:5,brevemente:true,perfis:['Normal'],titulos:[]},
+ tub:{nome:'Passe TUB',sub:'Braga · Transportes Urbanos',pais:'PT',op:'TUB – Empresa de Transportes Urbanos de Braga, E.M.',hd:'#00843D',preco:3,
+   perfis:['Normal','Jovem munícipe / Estudante','Reformado / Cartão Sénior','Sub18 e Sub23 (gratuito)'],
+   titulos:[{n:'Passe Normal · 1 coroa',d:'30 dias · rede urbana de Braga',p:12,dias:30},{n:'Passe Jovem / Estudante · 1 coroa',d:'30 dias · 25 % de desconto',p:9,dias:30},{n:'Passe Sénior · 1 coroa',d:'30 dias · reformados e Cartão Sénior',p:3,dias:30},{n:'Viagem pré-comprada',d:'Uma viagem · a bordo custa 1,55 €',p:0.75,zap:true}]},
+ vamus:{nome:'Passe Algarve',sub:'Algarve · VAMUS',pais:'PT',op:'VAMUS Algarve',hd:'#F28C00',preco:5,
+   perfis:['Normal','Jovem','Sub18 e Sub23 (gratuito)','Antigo Combatente (gratuito)'],
+   titulos:[{n:'Passe Algarve',d:'30 dias · toda a rede regional · com o Incentiva+TP',p:40,dias:30},{n:'Passe Jovem Algarve',d:'30 dias · com o Incentiva+TP',p:40,dias:30},{n:'10 viagens · até 2 km',d:'Pré-comprado',p:13.8,zap:true}]},
+ aveirobus:{nome:'Aveirobus',sub:'Aveiro · Transportes Urbanos',pais:'PT',op:'Aveirobus (Transdev)',hd:'#0078BE',preco:5,
+   perfis:['Normal','Estudante','Sénior 65+','Jovem 4–23 (gratuito)'],
+   titulos:[{n:'Passe mensal · zona 1',d:'30 dias · rede urbana de Aveiro',p:15,dias:30},{n:'Passe Estudante · zona 1',d:'30 dias',p:12,dias:30},{n:'Passe Sénior',d:'30 dias · mais de 65 anos',p:10,dias:30},{n:'10 viagens',d:'Pré-comprado',p:7,zap:true}]},
+ evora:{nome:'Transportes Urbanos de Évora',sub:'Évora · Transportes Urbanos',pais:'PT',op:'E-BUS, S.A. · Câmara Municipal de Évora',hd:'#7A1F3D',preco:5,
+   perfis:['Normal','Jovem nível I · 6–15 (gratuito)','Social · mais de 65'],
+   titulos:[{n:'Passe urbano',d:'30 dias · rede urbana de Évora',p:9.9,dias:30},{n:'Passe Social',d:'30 dias · mais de 65 anos',p:10.95,dias:30},{n:'10 viagens',d:'Pré-comprado',p:6.1,zap:true}]},
+ giro:{nome:'Cartão GIRO',sub:'Funchal · Madeira',pais:'PT',op:'Horários do Funchal – Transportes Públicos, S.A. · rede SIGA',hd:'#E4003A',preco:5,
+   perfis:['Normal','Social 4–23 (gratuito)','Social +65 (gratuito)','Estudante +23'],
+   titulos:[{n:'Passe Social Base',d:'30 dias · rede urbana do Funchal',p:30.5,dias:30},{n:'Passe Estudante +23',d:'30 dias',p:23,dias:30},{n:'Viagem pré-paga',d:'Uma viagem',p:1.45,zap:true}]},
+ minibus:{nome:'Mini Bus',sub:'Ponta Delgada · Açores',pais:'PT',op:'Câmara Municipal de Ponta Delgada',hd:'#0E6E8C',preco:0,brevemente:true,perfis:['Estudante (gratuito)','Mais de 65 (gratuito)'],titulos:[]},
+ emtmlg:{nome:'Tarjeta EMT',sub:'Málaga · Espanha',pais:'ES',op:'Empresa Malagueña de Transportes (EMT)',hd:'#E30613',preco:1.9,
+   perfis:['Normal','Joven / Estudiante (até 25)','Oro · maiores','3–14 anos (gratuito)'],
+   titulos:[{n:'Mensual',d:'30 dias · autocarros EMT · com o desconto de 2026',p:23.95,dias:30},{n:'Mensual Joven / Estudiante',d:'30 dias · até 25 anos',p:13.5,dias:30},{n:'10 viajes',d:'Saldo de viagens',p:5,zap:true}]},
+ leap:{nome:'TFI Leap Card',sub:'Dublin · Irlanda',pais:'IE',op:'National Transport Authority · Transport for Ireland',hd:'#1DB46A',preco:null,
+   perfis:['Adult','Young Adult 19–25','Student','Child 5–15','66+ (Free Travel Scheme, gratuito)'],
+   titulos:[{n:'Monthly · Zone 1',d:'Um mês · autocarro, Luas e DART em Dublin',p:96,dias:30},{n:'Monthly Student / Young Adult · Zone 1',d:'Um mês',p:48,dias:30},{n:'Saldo · 20 €',d:'Tarifa de 90 minutos: 2,00 € · teto de 6,00 € por dia',p:20,zap:true}]},
+ wien:{nome:'Jahreskarte WIEN',sub:'Viena · Áustria',pais:'AT',op:'Wiener Linien GmbH & Co KG',hd:'#E3000F',preco:null,
+   perfis:['Normal','Senior 65+','Jugend · até 26','Spezial'],
+   titulos:[{n:'Jahreskarte',d:'Um ano · toda a rede de Viena · cartão com fotografia',p:467,dias:365},{n:'Jahreskarte Senior / Jugend',d:'Um ano · 65+ ou até 26 anos',p:300,dias:365}]},
+ swisspass:{nome:'SwissPass',sub:'Suíça · toda a rede',pais:'CH',op:'Alliance SwissPass · SBB CFF FFS',hd:'#D52B1E',preco:null,
+   perfis:['Normal','Jugend · até 25','Senior'],
+   titulos:[{n:'Halbtax',d:'Um ano · metade do preço em toda a Suíça',p:190,dias:365},{n:'GA · 2.ª classe',d:'Um ano · viagens ilimitadas em toda a Suíça',p:3995,dias:365},{n:'ZVV NetzPass · zona 110',d:'Um mês · cidade de Zurique',p:88,dias:30}]},
+ lux:{nome:'Transportes gratuitos',sub:'Luxemburgo · todo o país',pais:'LU',op:'Ministère de la Mobilité · mobiliteit.lu',hd:'#00A1DE',preco:0,gratis:'No Luxemburgo os transportes públicos são gratuitos desde 1 de março de 2020, em 2.ª classe. Só a 1.ª classe e as viagens para fora do país se pagam, na app CFL go. O cartão mKaart deixou de valer a 1 de janeiro de 2026.',perfis:['Normal'],titulos:[]},
+ metrebus:{nome:'Metrebus Card',sub:'Roma · Itália',pais:'IT',op:'ATAC S.p.A. · Roma Servizi per la Mobilità',hd:'#D2234A',preco:null,
+   perfis:['Normal','Under 19 · residentes 11–19'],
+   titulos:[{n:'Abbonamento mensile personale',d:'Um mês · metro, autocarro e elétrico em Roma',p:35,dias:30},{n:'Abbonamento annuale',d:'Um ano',p:250,dias:365},{n:'Abbonamento Under 19',d:'Um ano · residentes dos 11 aos 19',p:50,dias:365},{n:'BIT · 100 minutos',d:'Bilhete integrado',p:1.5,zap:true}]},
+ mvg:{nome:'MVG Chipkarte',sub:'Munique · Alemanha',pais:'DE',op:'Münchner Verkehrsgesellschaft (MVG) · MVV',hd:'#0065AE',preco:null,
+   perfis:['Normal','Senior 65+','Schüler / Azubi'],
+   titulos:[{n:'Deutschlandticket',d:'Um mês · transportes locais e regionais em toda a Alemanha',p:63,dias:30},{n:'Seniorenabo 65+',d:'Um mês · rede MVV',p:59.5,dias:30},{n:'Monatskarte MVV',d:'Um mês · desde 71,40 € (depende das zonas)',p:71.4,dias:30}]},
+ hvv:{nome:'hvv Chipkarte',sub:'Hamburgo · Alemanha',pais:'DE',op:'Hamburger Verkehrsverbund (hvv)',hd:'#1A1A1A',preco:null,
+   perfis:['Normal','Senior 67+ (residentes)'],
+   titulos:[{n:'Deutschlandticket',d:'Um mês · transportes locais e regionais em toda a Alemanha',p:63,dias:30},{n:'Seniorenticket 67+',d:'Um mês · residentes em Hamburgo',p:49,dias:30},{n:'Tageskarte Hamburg AB',d:'Um dia',p:8.2,dias:1}]},
+ basiskort:{nome:'Basiskort',sub:'Copenhaga · Dinamarca',pais:'DK',op:'Rejsekort & Rejseplan A/S · DOT',hd:'#4A4A4A',preco:50,
+   perfis:['Voksen','Pensionist 67+ (−30 %)','Barn · até 12 com adulto (gratuito)'],
+   titulos:[{n:'Pendlerkort · 30 dias, 2 zonas',d:'30 dias · região da capital',p:530,dias:30},{n:'Saldo · 200 kr.',d:'Viagem em 2 zonas: 22 kr.',p:200,zap:true}]},
+ slkort:{nome:'SL-kort',sub:'Estocolmo · Suécia',pais:'SE',op:'Storstockholms Lokaltrafik (SL) · Region Stockholm',hd:'#2E8B3D',preco:50,
+   perfis:['Helt pris','Reducerat · menos de 20, 65+ e estudantes','Menos de 7 anos (gratuito)'],
+   titulos:[{n:'30-dagarsbiljett',d:'30 dias · metro, autocarro, comboio e barco · preço temporário até 2/12/2026',p:530,dias:30},{n:'30-dagarsbiljett reducerat',d:'30 dias · preço temporário até 2/12/2026',p:325,dias:30},{n:'Enkelbiljett 75 min',d:'Uma viagem',p:43,zap:true}]},
+ ruter:{nome:'Ruter reisekort',sub:'Oslo · Noruega',pais:'NO',op:'Ruter AS',hd:'#E60000',preco:50,
+   perfis:['Voksen','Honnør · 67+','Student','Barn og ungdom'],
+   titulos:[{n:'30-dagersbillett · sone 1',d:'30 dias · metro, elétrico, autocarro e barco em Oslo',p:495,dias:30},{n:'30-dagersbillett honnør',d:'30 dias · 67 anos ou mais',p:281,dias:30},{n:'Enkeltbillett · sone 1',d:'Uma viagem',p:46,zap:true}]},
+ hsl:{nome:'HSL-kortti',sub:'Helsínquia · Finlândia',pais:'FI',op:'Helsingin seudun liikenne (HSL)',hd:'#007AC9',preco:5,
+   perfis:['Aikuinen','Opiskelija · 70+','Lapsi 7–17'],
+   titulos:[{n:'Kausilippu AB · 30 päivää',d:'30 dias · zonas A e B',p:73.9,dias:30},{n:'Kausilippu AB · opiskelija / 70+',d:'30 dias',p:44.3,dias:30},{n:'Arvo (saldo) · 20 €',d:'Bilhete único AB: 3,30 €',p:20,zap:true}]},
+ litacka:{nome:'Lítačka',sub:'Praga · Chéquia',pais:'CZ',op:'ROPID · Pražská integrovaná doprava (PID)',hd:'#7FA82A',preco:100,
+   perfis:['Dospělý','Senior 65+ (gratuito em Praga)','Dítě 6–15 (gratuito em Praga)','Student'],
+   titulos:[{n:'Měsíční jízdenka · Praha',d:'Um mês · toda a rede de Praga',p:550,dias:30},{n:'Měsíční jízdenka · zlevněná',d:'Um mês · desconto',p:130,dias:30},{n:'Jízdenka 90 minut',d:'Uma viagem · 46 Kč na app',p:50,zap:true}]},
+ athena:{nome:'ATH.ENA card',sub:'Atenas · Grécia',pais:'GR',op:'OASA – Athens Urban Transport Organisation',hd:'#2A8BC9',preco:null,
+   perfis:['Normal','Reduzido (só no cartão personalizado)'],
+   titulos:[{n:'30 ημέρες · 30 dias',d:'Metro, autocarro, elétrico e comboio urbano (sem aeroporto)',p:27,dias:30},{n:'30 dias · reduzido',d:'Cartão personalizado',p:13.5,dias:30},{n:'Bilhete 90 minutos',d:'Uma viagem',p:1.2,zap:true}]},
+ portalegre:{nome:'Transportes Urbanos de Portalegre',sub:'Portalegre · SMAT',pais:'PT',op:'SMAT – Serviços Municipalizados de Águas e Transportes de Portalegre',hd:'#3A6B4B',preco:0,
+   perfis:['Normal','Estudante','Idoso B · 65+','Idoso A e Social (gratuito)'],
+   titulos:[{n:'Passe Geral',d:'30 dias · rede urbana',p:32,dias:30},{n:'Passe Estudante',d:'30 dias',p:16,dias:30},{n:'10 viagens',d:'Pré-comprado',p:10,zap:true}]},
 };
 
 function art(sys){ /* frente de cada cartão em SVG (viewBox 856x540) */
  const V='viewBox="0 0 856 540" preserveAspectRatio="none"';
+
+ /* desenho alternativo para os cartões sem imagem oficial: cor do operador, palavra-marca e um padrão próprio */
+ const GEN={};
+ const gen=(c)=>{const [a,b]=c.bg, f=c.fg||'#fff', acc=c.acc||'rgba(255,255,255,.22)';
+  const M={rings:()=>[0,1,2,3,4].map(i=>`<circle cx="770" cy="110" r="${60+i*56}" fill="none" stroke="${acc}" stroke-width="3"/>`).join(''),
+   waves:()=>[0,1,2].map(i=>`<path d="M0 ${430+i*34} C 200 ${380+i*34}, 520 ${500+i*34}, 856 ${410+i*34}" fill="none" stroke="${acc}" stroke-width="10"/>`).join(''),
+   diag:()=>[0,1,2,3,4,5].map(i=>`<path d="M${470+i*70} 540 L${700+i*70} 0" stroke="${acc}" stroke-width="22"/>`).join(''),
+   dots:()=>Array.from({length:30},(_,i)=>`<circle cx="${560+(i%6)*52}" cy="${80+Math.floor(i/6)*52}" r="9" fill="${acc}"/>`).join(''),
+   band:()=>`<rect width="856" height="132" fill="${acc}"/>`,
+   arc:()=>`<circle cx="700" cy="420" r="300" fill="${acc}"/>`,
+   blocks:()=>`<rect x="600" y="0" width="256" height="270" fill="${acc}"/><rect x="600" y="270" width="128" height="270" fill="${c.acc2||acc}"/>`};
+  return `<svg class="art" ${V}><defs><linearGradient id="g${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="856" height="540" fill="url(#g${c.id})"/>${(M[c.motif]||M.rings)()}
+  <text x="56" y="86" fill="${f}" font-family="Geist,Segoe UI,sans-serif" font-size="24" letter-spacing="2" opacity=".85">${c.sub}</text>
+  <text x="54" y="${c.y||330}" fill="${f}" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="${c.fs||110}" letter-spacing="-3">${c.word}</text></svg>`};
+ GEN.tub={"bg": ["#00A04A", "#00703A"], "word": "TUB", "sub": "BRAGA · TRANSPORTES URBANOS", "motif": "waves", "fs": 140, "id": "tub"};
+ GEN.vamus={"bg": ["#FFA41B", "#E8710A"], "word": "vamus", "sub": "ALGARVE · PASSE REGIONAL", "motif": "arc", "acc": "rgba(0,120,190,.55)", "id": "vamus"};
+ GEN.aveirobus={"bg": ["#1A8FD6", "#0A5FA3"], "word": "aveirobus", "sub": "AVEIRO · TRANSPORTES URBANOS", "motif": "diag", "fs": 96, "id": "aveirobus"};
+ GEN.evora={"bg": ["#8E2A4B", "#5E1530"], "word": "Évora", "sub": "TRANSPORTES URBANOS", "motif": "dots", "fs": 120, "id": "evora"};
+ GEN.giro={"bg": ["#F2154C", "#B8002E"], "word": "GIRO", "sub": "MADEIRA · REDE SIGA", "motif": "rings", "fs": 140, "id": "giro"};
+ GEN.minibus={"bg": ["#139AB8", "#0B5E75"], "word": "Mini Bus", "sub": "PONTA DELGADA · AÇORES", "motif": "waves", "fs": 104, "id": "minibus"};
+ GEN.wien={"bg": ["#E3000F", "#A8000B"], "word": "Jahreskarte", "sub": "WIEN · WIENER LINIEN", "motif": "diag", "fs": 92, "acc": "rgba(255,255,255,.12)", "id": "wien"};
+ GEN.swisspass={"bg": ["#E8302A", "#B3150F"], "word": "SwissPass", "sub": "SCHWEIZ · SUISSE · SVIZZERA", "motif": "blocks", "fs": 104, "acc": "rgba(255,255,255,.14)", "acc2": "rgba(255,255,255,.08)", "id": "swisspass"};
+ GEN.lux={"bg": ["#16B2EC", "#0083C1"], "word": "gratuito", "sub": "LËTZEBUERG · TRANSPORTS PUBLICS", "motif": "rings", "fs": 112, "id": "lux"};
+ GEN.mvg={"bg": ["#0A78C8", "#00508F"], "word": "MVG", "sub": "MÜNCHEN · DEUTSCHLANDTICKET", "motif": "band", "fs": 150, "y": 360, "acc": "rgba(255,255,255,.12)", "id": "mvg"};
+ GEN.slkort={"bg": ["#3FA34D", "#1E6B2B"], "word": "SL-kort", "sub": "STOCKHOLM · SL", "motif": "dots", "fs": 118, "id": "slkort"};
+ GEN.ruter={"bg": ["#F0281E", "#B80F0A"], "word": "Ruter", "sub": "OSLO · REISEKORT", "motif": "arc", "fs": 136, "acc": "rgba(0,0,0,.14)", "id": "ruter"};
+ if(GEN[sys])return gen(GEN[sys]);
  switch(sys){
  case 'navegante': return `<svg class="art" ${V}><rect width="856" height="540" fill="#2B2B2B"/><circle cx="640" cy="250" r="330" fill="#FFD200"/>
   <g fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="700" font-size="58"><text x="56" y="352" letter-spacing="-1">navegante</text></g>
@@ -381,10 +476,34 @@ function art(sys){ /* frente de cada cartão em SVG (viewBox 856x540) */
  case 'wkm': return `<svg class="art" ${V}><rect width="856" height="540" fill="#fff"/><rect width="856" height="190" fill="#C8102E"/><rect y="190" width="856" height="26" fill="#F7C600"/>
   <text x="56" y="88" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="34">Warszawska</text><text x="56" y="138" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="34">Karta Miejska</text>
   <text x="56" y="360" fill="#C8102E" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="84" letter-spacing="-2">WKM</text><text x="58" y="420" fill="#6E6E6E" font-family="Geist,Segoe UI,sans-serif" font-size="24">ZTM Warszawa</text></svg>`;
+ case 'emtmlg': return `<svg class="art" ${V}><rect width="856" height="540" fill="#E30613"/><g fill="#fff" opacity=".14">${Array.from({length:60},(_,i)=>`<circle cx="${(i%10)*90+30}" cy="${Math.floor(i/10)*90+40}" r="12"/>`).join('')}</g>
+  <text x="56" y="110" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="84" letter-spacing="-2">tarjeta</text><text x="60" y="152" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="26" opacity=".9">EMT · Málaga</text>
+  <path d="M300 300h260l-50-50M560 300l-50 50" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M560 380H300l50-50M300 380l50 50" fill="none" stroke="#1D2C6B" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ case 'leap': return `<svg class="art" ${V}><defs><linearGradient id="lpg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1DB46A"/><stop offset="1" stop-color="#8CC63F"/></linearGradient></defs><rect width="856" height="540" fill="url(#lpg)"/>
+  <g fill="#0E6B3A" opacity=".9"><ellipse cx="740" cy="120" rx="74" ry="52"/><circle cx="700" cy="78" r="22"/><circle cx="780" cy="78" r="22"/></g><g fill="#fff"><circle cx="700" cy="76" r="9"/><circle cx="780" cy="76" r="9"/></g>
+  <text x="430" y="320" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="46">TFI</text><text x="520" y="320" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="104" letter-spacing="-3">Leap</text>
+  <text x="56" y="490" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="28" opacity=".9">0000 1234 5678</text></svg>`;
+ case 'metrebus': return `<svg class="art" ${V}><rect width="856" height="540" fill="#D2234A"/><rect width="856" height="120" fill="#8E1530"/>
+  <g fill="none" stroke="#F6A3B6" stroke-width="5" opacity=".75"><rect x="440" y="200" width="150" height="80" rx="16"/><circle cx="470" cy="290" r="14"/><circle cx="560" cy="290" r="14"/><rect x="620" y="330" width="190" height="70" rx="14"/><path d="M640 400v26M790 400v26"/><rect x="470" y="380" width="110" height="60" rx="12"/><path d="M500 360l20-20 20 20"/></g>
+  <text x="48" y="80" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="62" letter-spacing="-1">metrebus</text><text x="352" y="80" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="40">card</text>
+  <text x="56" y="480" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="26" opacity=".9">ROMA</text></svg>`;
+ case 'hvv': return `<svg class="art" ${V}><rect width="856" height="540" fill="#141414"/><g fill="none" stroke="#2D7DD2" stroke-width="18" opacity=".8"><path d="M520 0 C 640 160, 600 320, 856 420"/><path d="M640 0 C 720 140, 760 260, 856 300"/></g>
+  <text x="56" y="92" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="48">hvv</text>
+  <text x="56" y="400" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="74" letter-spacing="-2">Deutschland</text><text x="56" y="470" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="74" letter-spacing="-2">ticket</text></svg>`;
+ case 'basiskort': return `<svg class="art" ${V}><rect width="856" height="540" fill="#E4E4E2"/><g fill="none" stroke="#5A5A5A" stroke-width="34" opacity=".85">${[0,1,2,3].map(i=>`<circle cx="0" cy="270" r="${120+i*90}"/>`).join('')}</g>
+  <text x="800" y="490" fill="#3A3A3A" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="56" text-anchor="end" letter-spacing="-1">basiskort</text></svg>`;
+ case 'hsl': return `<svg class="art" ${V}><rect width="856" height="540" fill="#1E8FE1"/><path d="M0 400 C 200 340, 380 470, 560 380 S 800 300, 856 330" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="18 14" opacity=".8"/>
+  <g fill="none" stroke="#fff" stroke-width="5" opacity=".9"><rect x="600" y="90" width="90" height="60" rx="12"/><circle cx="622" cy="160" r="9"/><circle cx="668" cy="160" r="9"/><rect x="720" y="170" width="70" height="90" rx="14"/><path d="M730 270l-12 18M780 270l12 18"/></g><circle cx="560" cy="380" r="16" fill="#F092CD"/>
+  <text x="56" y="250" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="120" letter-spacing="-3">HSL</text><text x="60" y="300" fill="#fff" font-family="Geist,Segoe UI,sans-serif" font-size="28" opacity=".9">Helsingin seudun liikenne</text></svg>`;
+ case 'litacka': return `<svg class="art" ${V}><rect width="856" height="540" fill="#B5D334"/><path d="M0 0h260c-60 120 40 220-40 320S0 460 0 540z" fill="#3E9A4A"/><path d="M0 160c120 0 180 80 160 180S60 500 0 540z" fill="#1FA39A"/><circle cx="230" cy="120" r="60" fill="#fff" opacity=".9"/><path d="M120 420c60-40 140-20 170 40l-40 80H90z" fill="#C7B6F0"/>
+  <text x="800" y="460" fill="#1E3A12" font-family="Geist,Segoe UI,sans-serif" font-weight="700" font-size="38" text-anchor="end">PID</text><text x="800" y="512" fill="#1E3A12" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="62" text-anchor="end" letter-spacing="-1">lítačka</text></svg>`;
+ case 'athena': return `<svg class="art" ${V}><rect width="856" height="540" fill="#BFE3F6"/><path d="M0 420 L80 400 L120 360 L180 380 L240 330 L300 350 L330 300 L420 300 L420 280 L560 280 L560 300 L610 320 L680 350 L760 340 L856 380 V540 H0z" fill="#2A8BC9"/>
+  <g fill="#BFE3F6">${[0,1,2,3,4,5,6].map(i=>`<rect x="${432+i*18}" y="290" width="8" height="36"/>`).join('')}</g>
+  <text x="56" y="96" fill="#0D4F86" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="66" letter-spacing="-1">ATH.ENA</text><text x="336" y="96" fill="#0D4F86" font-family="Geist,Segoe UI,sans-serif" font-weight="600" font-size="40">CARD</text></svg>`;
  default: return `<svg class="art" ${V}><rect width="856" height="540" fill="#3A6B4B"/><text x="56" y="300" fill="#fff" font-family="Bricolage Grotesque,Segoe UI,sans-serif" font-weight="800" font-size="80">Portalegre</text><text x="56" y="360" fill="#D7E8DC" font-family="Geist,Segoe UI,sans-serif" font-size="28">Design a confirmar</text></svg>`;
  }
 }
-const CHIPPOS={navegante:'left:6.5%;top:15%',andante:'left:6.5%;top:62%;display:none',cp:'left:6.5%;top:36%',movec:'left:72%;top:66%;display:none',madrid:'left:6.5%;top:40%;display:none',tmob:'left:6.5%;top:58%',portalegre:'left:6.5%;top:15%',barik:'left:6.5%;top:32%',ctas:'left:6.5%;top:66%',navigo:'left:6.5%;top:36%',suma:'left:6.5%;top:66%',oyster:'left:6.5%;top:66%',ovchip:'left:6.5%;top:56%;display:none',mobib:'left:6.5%;top:66%',vbb:'left:6.5%;top:62%;display:none',atm:'left:72%;top:34%',wkm:'left:72%;top:52%'};
+const CHIPPOS={navegante:'left:6.5%;top:15%',andante:'left:6.5%;top:62%;display:none',cp:'left:6.5%;top:36%',movec:'left:72%;top:66%;display:none',madrid:'left:6.5%;top:40%;display:none',tmob:'left:6.5%;top:58%',portalegre:'left:6.5%;top:15%',barik:'left:6.5%;top:32%',ctas:'left:6.5%;top:66%',navigo:'left:6.5%;top:36%',suma:'left:6.5%;top:66%',oyster:'left:6.5%;top:66%',ovchip:'left:6.5%;top:56%;display:none',mobib:'left:6.5%;top:66%',vbb:'left:6.5%;top:62%;display:none',atm:'left:72%;top:34%',wkm:'left:72%;top:52%',tub:'left:6.5%;top:68%',vamus:'left:6.5%;top:68%',aveirobus:'left:6.5%;top:68%',evora:'left:6.5%;top:68%',giro:'left:6.5%;top:68%',minibus:'left:6.5%;top:68%',emtmlg:'left:6.5%;top:66%',leap:'left:6.5%;top:62%',wien:'left:6.5%;top:68%',swisspass:'left:6.5%;top:68%',lux:'display:none',metrebus:'left:6.5%;top:56%',mvg:'left:6.5%;top:68%',hvv:'left:6.5%;top:36%',basiskort:'left:6.5%;top:62%;display:none',slkort:'left:6.5%;top:68%',ruter:'left:6.5%;top:68%',hsl:'left:6.5%;top:62%',litacka:'left:72%;top:20%',athena:'left:6.5%;top:40%'};
 
 function frontHTML(c){
  const s=SYS[c.sys]; let extra='';
@@ -440,7 +559,8 @@ const preco=(t,perfil)=>(!t.zap&&/gratuito/.test(perfil||''))?0:t.p;
 /* moedas: euro, libra (Reino Unido) e złoty (Polónia); cada operador cobra na sua moeda */
 let CUR='EUR', CTX='navegante'; /* moeda e sistema do ecrã atual */
 const moedaDe=sys=>(PAISES[SYS[sys].pais]||{}).moeda||'EUR';
-const eur=(v,m=CUR)=>{const n=v.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2});return m==='GBP'?'£'+n:m==='PLN'?n+' zł':n+' €'};
+const MOEDAS={EUR:['',' €','euros'],GBP:['£','','libras'],PLN:['',' zł','złoty'],CHF:['CHF ','','francos suíços'],DKK:['',' kr.','coroas dinamarquesas'],SEK:['',' kr','coroas suecas'],NOK:['',' kr','coroas norueguesas'],CZK:['',' Kč','coroas checas']};
+const eur=(v,m=CUR)=>{if(v==null)return 'a confirmar';const n=v.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2});const [a,b]=MOEDAS[m]||MOEDAS.EUR;return a+n+b};
 
 /* ================= Estado (dados fictícios) ================= */
 const hoje=new Date(2026,10,28);
@@ -498,8 +618,8 @@ function renderWallet(){
  const w=$('#wallet'); const ps=ORDEM.filter(p=>ST.cards.some(c=>SYS[c.sys].pais===p));
  if(WF!=='todos'&&!ps.includes(WF))WF='todos';
  $('#w-sub').textContent=nCart(ST.cards.length)+' · '+ps.length+(ps.length===1?' país':' países');
- $('#chips').innerHTML=`<button data-f="todos" class="${WF==='todos'?'on':''}">Todos <em>${ST.cards.length}</em></button>`+ps.map(p=>`<button data-f="${p}" class="${WF===p?'on':''}">${PAISES[p].f}${PAISES[p].n} <em>${ST.cards.filter(c=>SYS[c.sys].pais===p).length}</em></button>`).join('');
- $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{WF=b.dataset.f;renderWallet()});
+ $('#chips').innerHTML=`<button data-wf="todos" class="${WF==='todos'?'on':''}">Todos <em>${ST.cards.length}</em></button>`+ps.map(p=>`<button data-wf="${p}" class="${WF===p?'on':''}">${PAISES[p].f}${PAISES[p].n} <em>${ST.cards.filter(c=>SYS[c.sys].pais===p).length}</em></button>`).join('');
+ $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{WF=b.dataset.wf;renderWallet()});
  const grp=p=>{const lst=ST.cards.filter(c=>SYS[c.sys].pais===p);return lst.length?`<div class="cflag">${PAISES[p].n} · ${nCart(lst.length)}</div><div class="stack">${lst.map((c,i)=>`<div class="slot" style="transform:translateY(${i*60}px);z-index:${i}">${cardHTML(c)}</div>`).join('')}</div>`:''};
  w.innerHTML=(WF==='todos'?ps:[WF]).map(grp).join('');
  w.querySelectorAll('.stack').forEach(s=>{const W=s.clientWidth;s.style.height=((s.children.length-1)*60+W/1.586)+'px'});
@@ -551,7 +671,7 @@ function paySheet(desc,valor,onok,op){
  <div class="pay"><span style="color:var(--ink3)">Taxa da app</span><span style="font-weight:600;color:var(--ok)">${eur(0)}</span></div>
  <label class="pay" style="cursor:pointer"><span style="color:var(--ink3)">Fatura com NIF</span><span style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px">${ST.perfil.nif}<input type="checkbox" id="p-nif" checked style="width:18px;height:18px;accent-color:#1456F0"></span></label>
  <div class="sec" style="margin:16px 2px 8px">Como queres pagar</div>
- ${CUR!=='EUR'?`<p class="m" style="margin:0 2px 10px">Este operador cobra em ${CUR==='GBP'?'libras':'złoty'}. MB WAY e Multibanco só aceitam euros; com cartão, o teu banco converte ao câmbio do dia.</p>`:''}
+ ${CUR!=='EUR'?`<p class="m" style="margin:0 2px 10px">Este operador cobra em ${(MOEDAS[CUR]||MOEDAS.EUR)[2]}. MB WAY e Multibanco só aceitam euros; com cartão, o teu banco converte ao câmbio do dia.</p>`:''}
  ${Object.entries(METODOS).filter(([k])=>CUR==='EUR'||k==='wallet'||k==='card').map(([k,[a,b,ic]])=>`<button class="opt ${metodo===k?'sel':''}" id="m-${k}" data-m="${k}"><span class="ic">${ic}</span><span style="flex:1"><b>${a}</b><span>${b}</span></span></button>`).join('')}
  <button class="btn" id="p-go">Pagar ${eur(valor)}</button>
  <p class="note">Pagamento simulado · nada é cobrado · a app não guarda dados bancários</p>`);
@@ -584,12 +704,12 @@ function receipt(desc,valor,onok,op,nif){
  $('#p-done').onclick=()=>{closeSheet();onok()};
 }
 function fatura(reg,back){
- const m=reg.moeda||'EUR', tx=reg.iva==null?6:reg.iva, base=reg.valor/(1+tx/100), iva=reg.valor-base;
+ const m=reg.moeda||'EUR', tx=reg.iva===undefined?6:reg.iva, base=reg.valor/(1+(tx||0)/100), iva=reg.valor-base;
  sheet(`<h3>Fatura-recibo</h3><p class="m">Emitida por ${esc(reg.op)} · documento de exemplo</p>
  <div class="box" style="box-shadow:none;border:1.5px solid var(--line);margin-top:0">
  <div class="li"><span class="t"><span>N.º</span><b>FR ${reg.n.slice(3)}/2026</b></span><span class="t" style="text-align:right"><span>Data</span><b>${fmt(reg.data)}</b></span></div>
  <div class="li"><span class="t"><span>Cliente</span><b>${esc(ST.perfil.nome)}</b></span><span class="t" style="text-align:right"><span>NIF</span><b>${reg.nif?ST.perfil.nif:'—'}</b></span></div>
- <div class="li"><span class="t"><b>${reg.desc}</b><span>${tx?`Base ${eur(base,m)} · IVA ${String(tx).replace('.',',')} % ${eur(iva,m)}`:'Transporte de passageiros: isento de IVA (taxa zero)'}</span></span><span class="r">${eur(reg.valor,m)}</span></div>
+ <div class="li"><span class="t"><b>${reg.desc}</b><span>${tx===null?'IVA incluído à taxa em vigor no país':tx?`Base ${eur(base,m)} · IVA ${String(tx).replace('.',',')} % ${eur(iva,m)}`:'Transporte de passageiros: isento de IVA (taxa zero)'}</span></span><span class="r">${eur(reg.valor,m)}</span></div>
  <div class="li"><span class="t"><span>Pago com</span><b>${reg.met}</b></span><span class="t" style="text-align:right"><span>Total</span><b style="font-family:var(--head);font-size:18px">${eur(reg.valor,m)}</b></span></div></div>
  <p class="note">Valores ilustrativos</p><button class="btn" id="f-ok">Fechar</button>`);
  $('#f-ok').onclick=back||closeSheet;
@@ -686,10 +806,10 @@ function renderBuy(){
  if(B.step===0){b.innerHTML=`<p class="m" style="color:var(--ink2)">Onde vais usar o cartão?</p>`+ORDEM.map(p=>[p,PAISES[p]]).map(([p,v])=>{const l=Object.values(SYS).filter(x=>x.pais===p);return `<button class="opt" data-p="${p}"><span class="ic" style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)"><span style="transform:scale(1.5);display:flex">${v.f}</span></span><span style="flex:1"><b>${v.n}</b><span>${[...new Set(l.map(x=>x.sub.split(' · ')[0]))].join(', ')}</span></span><em style="font-style:normal;font-size:12px;color:var(--ink3)">${l.length}</em></button>`}).join('');
   b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{B.pais=x.dataset.p;B.step=1;renderBuy()})}
  if(B.step===1){const l=Object.entries(SYS).filter(([k,v])=>v.pais===B.pais);
-  b.innerHTML=`<p class="m" style="color:var(--ink2)">Escolhe o cartão da cidade ou da rede.</p>`+l.map(([k,v])=>`<button class="opt" data-s="${k}" ${v.brevemente?'style="opacity:.55"':''}>${miniHTML(k)}<span style="flex:1"><b>${esc(v.nome)}</b><span>${esc(v.sub)}${v.brevemente?' · em breve':''}</span></span><b style="font-family:var(--head);font-size:14px">${v.brevemente?'':eur(v.preco,moedaDe(k))}</b></button>`).join('')+`<p class="note">Preço de emissão do cartão · ilustrativo</p>`;
-  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{if(SYS[x.dataset.s].brevemente)return toast('Em breve');B.sys=x.dataset.s;B.step=2;renderBuy()})}
+  b.innerHTML=`<p class="m" style="color:var(--ink2)">Escolhe o cartão da cidade ou da rede.</p>`+l.map(([k,v])=>`<button class="opt" data-s="${k}" ${v.brevemente?'style="opacity:.55"':''}>${miniHTML(k)}<span style="flex:1"><b>${esc(v.nome)}</b><span>${esc(v.sub)}${v.brevemente?' · em breve':''}</span></span><b style="font-family:var(--head);font-size:14px">${v.gratis?'Grátis':v.brevemente?'':eur(v.preco,moedaDe(k))}</b></button>`).join('')+`<p class="note">Preço de emissão do cartão · ilustrativo</p>`;
+  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const S=SYS[x.dataset.s];if(S.gratis)return sheet(`<div class="ok"><div class="c">${I.check}</div><h3>Não precisas de cartão</h3><p class="m">${esc(S.gratis)}</p></div><button class="btn" onclick="closeSheet()">Percebi</button>`);if(S.brevemente)return toast('Em breve');B.sys=x.dataset.s;B.step=2;renderBuy()})}
  if(B.step===2){b.innerHTML=`<div style="max-width:320px;margin:0 auto 14px">${cardHTML({id:'p',sys:B.sys,nome:'',num:'',perfil:'',valCartao:'',titulos:[],foto:null})}</div><p class="m" style="color:var(--ink2)">Que tipo de cartão queres? Cada perfil segue as regras do operador.</p>`+
-  s.perfis.map(p=>`<button class="opt" data-f="${esc(p)}"><span class="ic">${I.user}</span><span style="flex:1"><b>${esc(p)}</b><span>${/Jovem|Joven|Jove|Sub23|Estud|4_18/.test(p)?'Pede comprovativo de idade ou de estudante':/65/.test(p)?'Pede comprovativo de idade':/Criança|Infantil/.test(p)?'Pede os dados do representante legal':'Tarifa geral'}</span></span></button>`).join('');
+  s.perfis.map(p=>`<button class="opt" data-f="${esc(p)}"><span class="ic">${I.user}</span><span style="flex:1"><b>${esc(p)}</b><span>${/gratuito/i.test(p)?'Gratuito · pede comprovativo':/Jovem|Joven|Jove|Jugend|Junior|Young|Under|Gazte|Sub23|Estud|Student|Schüler|Azubi|Opiskelija|4_18|12–24|até 2/i.test(p)?'Pede comprovativo de idade ou de estudante':/65|67|62|70|Senior|Sénior|Over|Honnør|Pension|Idoso|Reformado|Oro|maiores|Mayor|Sènior/i.test(p)?'Pede comprovativo de idade':/Criança|Infantil|Child|Barn|Lapsi|Dítě|menor/i.test(p)?'Pede os dados do representante legal':/Ulgowy|reduz|Reducerat|Social|Giza|Spezial|Antigo/i.test(p)?'Pede comprovativo do desconto':'Tarifa geral'}</span></span></button>`).join('');
   b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{B.perfil=x.dataset.f;B.step=3;renderBuy()})}
  if(B.step===3){const d=B.dados, pt=B.pais!=='ES';
   b.innerHTML=`<p class="m" style="color:var(--ink2)">Os mesmos dados que o operador pede no balcão.</p>
@@ -718,10 +838,10 @@ function renderBuy(){
   holo($('#b-prev .card'));
   b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{B.titulo=+x.dataset.t;renderBuy()});
   $('#f-next').onclick=()=>{if(B.titulo==null)B.titulo=-1;B.step=6;renderBuy()}}
- if(B.step===6){const t=B.titulo>=0?s.titulos[B.titulo]:null; const tp=t?preco(t,B.perfil):0; const tot=s.preco+tp;
-  b.innerHTML=`<div class="box" style="margin-top:0"><div class="li"><span class="ic">${I.card}</span><span class="t"><b>${esc(s.nome)} · ${esc(B.perfil)}</b><span>Emissão do cartão · digital já, físico em casa em 7 dias úteis</span></span><span class="r">${eur(s.preco)}</span></div>
+ if(B.step===6){const t=B.titulo>=0?s.titulos[B.titulo]:null; const tp=t?preco(t,B.perfil):0; const tot=(s.preco||0)+tp;
+  b.innerHTML=`<div class="box" style="margin-top:0"><div class="li"><span class="ic">${I.card}</span><span class="t"><b>${esc(s.nome)} · ${esc(B.perfil)}</b><span>${s.preco==null?'O operador não publica o custo do cartão: pagas no levantamento, se houver':'Emissão do cartão · digital já, físico em casa em 7 dias úteis'}</span></span><span class="r">${eur(s.preco)}</span></div>
   ${t?`<div class="li"><span class="ic">${t.zap?I.coin:I.pass}</span><span class="t"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></span><span class="r">${eur(tp)}</span></div>`:''}
-  <div class="li"><span class="ic">${I.check}</span><span class="t"><b>Taxa da app</b><span>Quem viaja não paga a app</span></span><span class="r" style="color:var(--ok)">0,00 €</span></div></div>
+  <div class="li"><span class="ic">${I.check}</span><span class="t"><b>Taxa da app</b><span>Quem viaja não paga a app</span></span><span class="r" style="color:var(--ok)">${eur(0)}</span></div></div>
   <div class="pay" style="border:0;margin-top:8px"><span>Total</span><b>${eur(tot)}</b></div>
   <button class="btn" id="f-pay">Pagar</button><p class="note">Pagamento simulado · preços ilustrativos</p>`;
   $('#f-pay').onclick=()=>paySheet(esc(s.nome)+(t?' + '+esc(t.n):''),tot,finishBuy,s.op)}

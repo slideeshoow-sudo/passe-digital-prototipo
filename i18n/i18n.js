@@ -20,7 +20,7 @@
   const base = (document.currentScript && document.currentScript.src || '').replace(/i18n\.js.*$/, '');
   const cache = {};
   /* idiomas com dicionário pronto (os outros não aparecem no menu) */
-  const DISPONIVEIS = [];
+  const DISPONIVEIS = ['en', 'es', 'fr', 'de', 'it', 'pl'];
   let L = 'pt', D = {};
 
   function pick() {
@@ -33,11 +33,19 @@
   function tr(t) {
     if (L === 'pt' || !t) return t;
     const k = t.replace(/\s+/g, ' ').trim(); if (!k) return t;
-    let v = D[k];
+    const one = (x) => {
+      if (D[x] != null) return D[x];
+      const nums = []; const m = x.replace(TOK, y => { nums.push(y); return '{n}'; });
+      const w = D[m]; if (w == null) return null;
+      let i = 0; return w.replace(/\{n\}/g, () => nums[i++] ?? '');
+    };
+    let v = one(k);
     if (v == null) {
-      const nums = []; const m = k.replace(TOK, x => { nums.push(x); return '{n}'; });
-      const w = D[m]; if (w == null) return t;
-      let i = 0; v = w.replace(/\{n\}/g, () => nums[i++] ?? '');
+      /* frases compostas («Oyster · Londres»): traduz cada parte separada por « · » */
+      if (!k.includes(' · ')) return t;
+      let any = false;
+      v = k.split(' · ').map(p => { const r = one(p); if (r != null) { any = true; return r; } return p; }).join(' · ');
+      if (!any) return t;
     }
     const lead = t.match(/^\s*/)[0], trail = t.match(/\s*$/)[0];
     return lead + v + trail;
